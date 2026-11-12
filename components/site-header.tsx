@@ -7,7 +7,7 @@ import { membershipLabel } from "@/lib/usage"
 export function HeaderFallback() {
   return (
     <header className="border-b border-white/10 bg-forest text-paper">
-      <div className="mx-auto flex h-16 max-w-5xl items-center px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
         <span className="font-serif text-xl">KuittiVelho</span>
       </div>
     </header>
@@ -23,7 +23,7 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-white/10 bg-forest text-paper">
-      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-serif text-xl tracking-tight">
           <span className="flex size-8 items-center justify-center rounded-lg bg-white/10">
             <Receipt className="size-4" aria-hidden="true" />
