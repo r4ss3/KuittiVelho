@@ -1,0 +1,63 @@
+import "server-only"
+
+import { cookies } from "next/headers"
+import { cache } from "react"
+import { isSupabaseConfigured } from "@/lib/supabase/env"
+import { createClient } from "@/lib/supabase/server"
+import { toSafeCount } from "@/lib/usage"
+
+export type SessionUser = {
+  id: string
+  email: string | null
+}
+
+export type ViewerProfile = {
+  id: string
+  email: string | null
+  full_name: string | null
+  receipts_used: number
+  is_pro: boolean
+  subscription_status: string
+}
+
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  // Eväste luetaan aina, jotta istuntoa ei päätellä rakennushetkellä.
+  await cookies()
+  if (!isSupabaseConfigured()) return null
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.auth.getUser()
+    if (error || !data.user) return null
+    return {
+      id: data.user.id,
+      email: data.user.email ?? null,
+    }
+  } catch {
+    return null
+  }
+})
+
+export const getOwnProfile = cache(async (userId: string): Promise<ViewerProfile | null> => {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, email, full_name, receipts_used, is_pro, subscription_status")
+      .eq("id", userId)
+      .maybeSingle()
+
+    if (error || !data || typeof data.id !== "string") return null
+
+    return {
+      id: data.id,
+      email: typeof data.email === "string" ? data.email : null,
+      full_name: typeof data.full_name === "string" ? data.full_name : null,
+      receipts_used: toSafeCount(data.receipts_used),
+      is_pro: data.is_pro === true,
+      subscription_status:
+        typeof data.subscription_status === "string" ? data.subscription_status : "free",
+    }
+  } catch {
+    return null
+  }
+})
