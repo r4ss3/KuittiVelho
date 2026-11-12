@@ -27,7 +27,7 @@ export default function LoginPage({
   searchParams: Promise<{ error?: string }>
 }) {
   return (
-    <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+    <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
       <section className="rounded-3xl bg-forest px-6 py-8 text-paper sm:px-8">
         <p className="text-sm tracking-[0.18em] text-gold uppercase">KuittiVelho</p>
         <h2 className="mt-3 font-serif text-4xl leading-tight">

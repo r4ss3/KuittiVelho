@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4efe6;
+  --paper: #faf8f5;
   --ink: #1c1915;
-  --forest: #1f3d34;
-  --forest-deep: #163028;
-  --gold: #a6843d;
-  --card: #fffaf2;
-  --line: #e4d7c2;
+  --forest: #113227;
+  --forest-deep: #0b221b;
+  --gold: #c5a059;
+  --card: #fffdf9;
+  --line: #e6dccb;
   --muted: #5e584e;
   --danger: #8c2f2a;
   --danger-bg: #f8e8e2;
@@ -32,10 +32,14 @@
   --font-serif: var(--font-display), Georgia, serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background:
-    radial-gradient(1100px 480px at 8% -10%, rgba(166, 132, 61, 0.18), transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, rgba(31, 61, 52, 0.12), transparent 50%),
+    radial-gradient(1100px 480px at 8% -10%, rgba(197, 160, 89, 0.16), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(17, 50, 39, 0.1), transparent 50%),
     var(--paper);
   color: var(--ink);
 }
@@ -76,6 +80,10 @@ label {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
