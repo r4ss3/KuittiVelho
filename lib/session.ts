@@ -2,6 +2,7 @@ import "server-only"
 
 import { cookies } from "next/headers"
 import { cache } from "react"
+import { isGoogleOnlyAccount } from "@/lib/profile-details"
 import { isSupabaseConfigured } from "@/lib/supabase/env"
 import { createClient } from "@/lib/supabase/server"
 import { toSafeCount } from "@/lib/usage"
@@ -9,6 +10,7 @@ import { toSafeCount } from "@/lib/usage"
 export type SessionUser = {
   id: string
   email: string | null
+  googleOnly: boolean
 }
 
 export type ViewerProfile = {
@@ -34,6 +36,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     return {
       id: data.user.id,
       email: data.user.email ?? null,
+      googleOnly: isGoogleOnlyAccount(data.user),
     }
   } catch {
     return null

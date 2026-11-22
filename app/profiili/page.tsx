@@ -113,7 +113,7 @@ async function ProfileSession() {
         </p>
       )}
 
-      <ProfileSecurityForm email={email} />
+      <ProfileSecurityForm email={email} googleOnly={user.googleOnly} />
       <AccountDangerZone />
     </main>
   )

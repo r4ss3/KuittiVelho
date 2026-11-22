@@ -1,6 +1,13 @@
 import { appOrigin, configuredSiteUrl, isSameOrigin } from "@/lib/billing"
 import { jsonError, jsonOk } from "@/lib/http"
-import { mapAccountUpdateError, parseNewEmail } from "@/lib/profile-details"
+import {
+  EMAIL_LINKS_SENT_MESSAGE,
+  EMAIL_SEND_LIMIT_MESSAGE,
+  isAuthRateLimit,
+  isGoogleOnlyAccount,
+  mapAccountUpdateError,
+  parseNewEmail,
+} from "@/lib/profile-details"
 import { takeToken } from "@/lib/rate-limit"
 import { createClient } from "@/lib/supabase/server"
 
@@ -31,18 +38,26 @@ export async function POST(request: Request) {
 
   const { data, error } = await supabase.auth.getUser()
   if (error || !data.user) return jsonError("UNAUTHENTICATED", 401)
-  if (!takeToken(`profile-email:${data.user.id}`, 5, 60 * 60_000)) {
-    return jsonError("RATE_LIMITED", 429)
+  if (isGoogleOnlyAccount(data.user)) {
+    return jsonError("INVALID", 400, {
+      message: "Sähköpostiosoite hallinnoidaan Google-tilin kautta.",
+    })
   }
 
   const parsed = parseNewEmail(body.email, data.user.email ?? null)
   if (!parsed.ok) return jsonError("INVALID", 400, { message: parsed.error })
+  if (!takeToken(`profile-email:${data.user.id}`, 5, 60 * 60_000)) {
+    return jsonError("RATE_LIMITED", 429, { message: EMAIL_SEND_LIMIT_MESSAGE })
+  }
 
   const updated = await supabase.auth.updateUser(
     { email: parsed.email },
     { emailRedirectTo: `${redirectOrigin()}/auth/callback` },
   )
   if (updated.error) {
+    if (isAuthRateLimit(updated.error.message, updated.error.status)) {
+      return jsonError("RATE_LIMITED", 429, { message: EMAIL_SEND_LIMIT_MESSAGE })
+    }
     return jsonError("UPSTREAM", 400, { message: mapAccountUpdateError(updated.error.message, "email") })
   }
 
@@ -50,8 +65,6 @@ export async function POST(request: Request) {
   return jsonOk({
     ok: true,
     pending: !applied,
-    message: applied
-      ? "Sähköpostiosoite on vaihdettu."
-      : "Vahvistuslinkki lähetetty uuteen sähköpostiosoitteeseesi. Jos vahvistus pyydetään myös nykyisestä osoitteesta, avaa sekin viesti.",
+    message: applied ? "Sähköpostiosoite on vaihdettu." : EMAIL_LINKS_SENT_MESSAGE,
   })
 }

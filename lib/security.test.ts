@@ -28,7 +28,16 @@ import { fittedPhotoSize, isRetryableReceiptFailure, shouldResizePhoto } from ".
 import { isSupabaseConfigured } from "./supabase/env"
 import { normalizeBusinessId, parseLicenseOrder } from "./license-order"
 import { cleanSubscriberEmail, hasMarketingConsent } from "./newsletter"
-import { mapAccountUpdateError, parseNewEmail, parsePasswordChange, parseProfileDetails } from "./profile-details"
+import {
+  EMAIL_SEND_LIMIT_MESSAGE,
+  isAuthRateLimit,
+  isGoogleOnlyAccount,
+  mapAccountUpdateError,
+  parseAuthCode,
+  parseNewEmail,
+  parsePasswordChange,
+  parseProfileDetails,
+} from "./profile-details"
 import { describeAccess, planFromPriceId, stripePriceId, trialDaysRemaining } from "./plans"
 
 describe("ylläpitäjän tunnistus", () => {
@@ -597,7 +606,29 @@ describe("profiilin tiedot", () => {
     const ok = parsePasswordChange("salaisuus1", "salaisuus1")
     assert.equal(ok.ok, true)
     assert.equal(mapAccountUpdateError("A user with this email address has already been registered", "email"), "Sähköpostiosoite on jo käytössä.")
-    assert.equal(mapAccountUpdateError("reauthentication needed", "password"), "Kirjaudu uudelleen ja yritä sitten uudestaan.")
+    assert.equal(mapAccountUpdateError("Invalid nonce", "password"), "Koodi ei kelpaa tai se on vanhentunut.")
+    assert.equal(mapAccountUpdateError("email rate limit exceeded", "email"), EMAIL_SEND_LIMIT_MESSAGE)
+    assert.equal(isAuthRateLimit("over quota", 429), true)
+    assert.equal(parseAuthCode("12 34 56"), "123456")
+    assert.equal(parseAuthCode("12345"), null)
+  })
+
+  it("tunnistaa pelkän Google-kirjautumisen", () => {
+    assert.equal(
+      isGoogleOnlyAccount({ app_metadata: { provider: "google" }, identities: [{ provider: "google" }] }),
+      true,
+    )
+    assert.equal(
+      isGoogleOnlyAccount({
+        app_metadata: { provider: "google" },
+        identities: [{ provider: "google" }, { provider: "email" }],
+      }),
+      false,
+    )
+    assert.equal(
+      isGoogleOnlyAccount({ app_metadata: { provider: "email" }, identities: [{ provider: "email" }] }),
+      false,
+    )
   })
 })
 

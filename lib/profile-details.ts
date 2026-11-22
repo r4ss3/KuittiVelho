@@ -93,6 +93,34 @@ export function parseNewEmail(
   return { ok: true, email }
 }
 
+export const EMAIL_SEND_LIMIT_MESSAGE =
+  "Sähköpostien lähetysraja täyttyi hetkellisesti. Odota hetki ja yritä uudelleen."
+
+export const EMAIL_LINKS_SENT_MESSAGE =
+  "Vahvistuslinkit on lähetetty. Tarkista uusi sähköpostiosoite ja nykyinen osoite."
+
+export const PASSWORD_CHANGED_MESSAGE = "Salasana vaihdettu onnistuneesti!"
+
+export function isGoogleOnlyAccount(user: {
+  app_metadata?: { provider?: unknown } | null
+  identities?: Array<{ provider?: unknown }> | null
+}): boolean {
+  if (user.app_metadata?.provider !== "google") return false
+  return !(user.identities ?? []).some((identity) => identity.provider === "email")
+}
+
+export function isAuthRateLimit(message: string, status?: number): boolean {
+  if (status === 429) return true
+  const lower = message.toLowerCase()
+  return lower.includes("rate limit") || lower.includes("too many")
+}
+
+export function parseAuthCode(value: unknown): string | null {
+  if (typeof value !== "string") return null
+  const code = value.replace(/\D/g, "")
+  return /^\d{6}$/.test(code) ? code : null
+}
+
 export function parsePasswordChange(
   password: unknown,
   confirm: unknown,
@@ -108,14 +136,18 @@ export function parsePasswordChange(
 
 export function mapAccountUpdateError(message: string, kind: "email" | "password"): string {
   const lower = message.toLowerCase()
-  if (lower.includes("rate limit") || lower.includes("too many")) {
-    return "Liian monta yritystä. Odota hetki ja yritä uudelleen."
+  if (isAuthRateLimit(message)) {
+    return kind === "email" ? EMAIL_SEND_LIMIT_MESSAGE : "Liian monta yritystä. Odota hetki ja yritä uudelleen."
   }
   if (lower.includes("already") && (lower.includes("registered") || lower.includes("exists"))) {
     return "Sähköpostiosoite on jo käytössä."
   }
-  if (lower.includes("reauth") || lower.includes("session") || lower.includes("nonce")) {
-    return "Kirjaudu uudelleen ja yritä sitten uudestaan."
+  if (lower.includes("session")) return "Kirjaudu uudelleen ja yritä sitten uudestaan."
+  if (
+    kind === "password" &&
+    (lower.includes("nonce") || lower.includes("otp") || lower.includes("token") || lower.includes("reauth"))
+  ) {
+    return "Koodi ei kelpaa tai se on vanhentunut."
   }
   if (kind === "password" && (lower.includes("different") || lower.includes("same password"))) {
     return "Uuden salasanan on erottava nykyisestä."
