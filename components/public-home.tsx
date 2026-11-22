@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, BadgeCheck, Clock3, FileArchive, PiggyBank, ScanText, Upload } from "lucide-react"
 import { FaqAccordion } from "@/components/faq-accordion"
+import { BenefitsWatermark, CtaLineArt, ExcelShowcase, HeroLedger, StepPreview } from "@/components/home-visuals"
 import { PricingSection } from "@/components/pricing-section"
 
 function WrappedName({ name }: { name: string }) {
@@ -65,7 +66,9 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <>
       <main>
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+        <section className="relative isolate">
+          <HeroLedger />
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
           <div>
             <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">
               Älykäs tositeautomaatio
@@ -95,7 +98,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
             </div>
           </div>
 
-          <aside aria-label="Esimerkki tiedostonimien muutoksesta" className="relative">
+          <aside aria-label="Esimerkki tiedostonimien muutoksesta" className="relative z-10">
             <div
               className="absolute -inset-4 -z-10 rounded-[2.4rem] bg-[radial-gradient(circle_at_20%_15%,rgba(197,160,89,0.38),transparent_42%),radial-gradient(circle_at_85%_80%,rgba(17,50,39,0.16),transparent_46%)]"
               aria-hidden="true"
@@ -153,6 +156,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
               </div>
             </div>
           </aside>
+          </div>
         </section>
 
         <section id="ominaisuudet" className="scroll-mt-8 border-t border-line/80 bg-white/40">
@@ -172,6 +176,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
                     </div>
                     <h3 className="mt-6 font-serif text-2xl leading-snug">{step.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-muted">{step.text}</p>
+                    <StepPreview index={index} />
                   </li>
                 )
               })}
@@ -179,7 +184,9 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
+        <section className="relative isolate">
+          <BenefitsWatermark />
+          <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
           <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Yrittäjälle</p>
           <h2 className="mt-3 max-w-xl font-serif text-3xl tracking-tight sm:text-4xl">
             Selkeä aineisto ilman ylimääräistä työtä
@@ -199,14 +206,18 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
               )
             })}
           </div>
+          </div>
         </section>
+
+        <ExcelShowcase />
 
         <PricingSection />
 
         <section className="px-4 pb-16 sm:pb-20">
           <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gold p-px shadow-[0_28px_70px_-40px_rgba(17,50,39,0.8)]">
-            <div className="rounded-[2rem] bg-forest px-6 py-12 text-paper sm:px-12 sm:py-16">
-              <div className="max-w-3xl">
+            <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-12 text-paper sm:px-12 sm:py-16">
+              <CtaLineArt />
+              <div className="relative max-w-3xl">
                 <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Seitsemän päivää maksutta</p>
                 <h2 className="mt-3 font-serif text-3xl tracking-tight sm:text-5xl">
                   Kokeile KuittiVelhoa maksutta
