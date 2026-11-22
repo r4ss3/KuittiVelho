@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, BadgeCheck, Clock3, FileArchive, PiggyBank, ScanText, Upload } from "lucide-react"
 import { FaqAccordion } from "@/components/faq-accordion"
+import { PricingSection } from "@/components/pricing-section"
 
 function WrappedName({ name }: { name: string }) {
   const parts = name.split("_")
@@ -37,7 +38,7 @@ const STEPS = [
   },
   {
     icon: FileArchive,
-    title: "Lataa ZIP ja CSV-yhteenveto",
+    title: "Lataa ZIP ja Excel-yhteenveto",
     text: "Saat numeroidut tiedostot ja valmiin taulukon suoraan kirjanpitäjälle toimitettavaksi.",
   },
 ]
@@ -60,7 +61,7 @@ const BENEFITS = [
   },
 ]
 
-export function PublicHome() {
+export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <>
       <main>
@@ -79,14 +80,14 @@ export function PublicHome() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/login"
+                href={signedIn ? "/tyopoyta" : "/login"}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-forest px-6 font-semibold text-white hover:bg-forest-deep"
               >
-                Aloita ilmaiseksi (5 kuittia)
+                {signedIn ? "Avaa kuittityöpöytä" : "Kokeile 7 pv maksutta"}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <a
-                href="#ohjeet"
+                href="#ominaisuudet"
                 className="inline-flex h-12 items-center justify-center rounded-full border border-forest/15 bg-white/70 px-6 font-semibold text-forest hover:border-gold"
               >
                 Katso miten se toimii
@@ -145,7 +146,7 @@ export function PublicHome() {
                       </li>
                     ))}
                     <li className="rounded-xl border border-gold/40 bg-gold/10 px-3 py-2.5 font-mono text-sm text-forest">
-                      yhteenveto.csv
+                      yhteenveto.xlsx
                     </li>
                   </ul>
                 </div>
@@ -154,7 +155,7 @@ export function PublicHome() {
           </aside>
         </section>
 
-        <section id="ohjeet" className="scroll-mt-8 border-t border-line/80 bg-white/40">
+        <section id="ominaisuudet" className="scroll-mt-8 border-t border-line/80 bg-white/40">
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
             <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Näin se toimii</p>
             <h2 className="mt-3 max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
@@ -200,23 +201,24 @@ export function PublicHome() {
           </div>
         </section>
 
+        <PricingSection />
+
         <section className="px-4 pb-16 sm:pb-20">
           <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gold p-px shadow-[0_28px_70px_-40px_rgba(17,50,39,0.8)]">
             <div className="rounded-[2rem] bg-forest px-6 py-12 text-paper sm:px-12 sm:py-16">
               <div className="max-w-3xl">
-                <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Viisi kuittia heti</p>
+                <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Seitsemän päivää maksutta</p>
                 <h2 className="mt-3 font-serif text-3xl tracking-tight sm:text-5xl">
                   Kokeile KuittiVelhoa maksutta
                 </h2>
                 <p className="mt-5 max-w-2xl text-base leading-8 text-paper/80 sm:text-lg">
-                  Käsittele ensimmäiset 5 kuittia täysin ilmaiseksi ilman luottokorttia. Sen jälkeen
-                  rajaton käyttö vain 14,90 € / kk – ei määräaikaisuutta.
+                  Aloita 7 päivän ilmaisella kokeilulla ilman korttia. Päivitä pakettia milloin vain.
                 </p>
                 <Link
-                  href="/login"
+                  href={signedIn ? "/tyopoyta" : "/login"}
                   className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-gold px-6 font-semibold text-forest hover:bg-[#d4b56e]"
                 >
-                  Luo ilmainen tili
+                  {signedIn ? "Avaa kuittityöpöytä" : "Aloita 7 pv kokeilu"}
                 </Link>
               </div>
             </div>
@@ -233,52 +235,6 @@ export function PublicHome() {
           </div>
         </section>
       </main>
-
-      <footer className="bg-forest-deep text-paper">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 md:grid-cols-3">
-          <div>
-            <p className="font-serif text-2xl">KuittiVelho</p>
-            <p className="mt-3 max-w-xs text-sm leading-7 text-paper/75">
-              Tositteet nimettynä ja ALV tarkistettuna, suoraan selaimesta kirjanpitäjälle.
-            </p>
-          </div>
-          <nav aria-label="Alatunniste">
-            <p className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">Pikalinkit</p>
-            <ul className="mt-4 grid gap-2 text-sm">
-              <li>
-                <Link href="/" className="text-paper/85 underline-offset-4 hover:text-white hover:underline">
-                  Etusivu
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="text-paper/85 underline-offset-4 hover:text-white hover:underline">
-                  Kirjaudu sisään
-                </Link>
-              </li>
-              <li>
-                <a href="#ukk" className="text-paper/85 underline-offset-4 hover:text-white hover:underline">
-                  Usein kysyttyä
-                </a>
-              </li>
-            </ul>
-          </nav>
-          <div>
-            <p className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">Yhteys</p>
-            <ul className="mt-4 grid gap-2 text-sm text-paper/85">
-              <li>Tietoturvallinen käsittely</li>
-              <li>Maksut välittää Stripe</li>
-              <li>
-                <a
-                  href="mailto:asiakaspalvelu@kuittivelho.fi"
-                  className="underline-offset-4 hover:text-white hover:underline"
-                >
-                  asiakaspalvelu@kuittivelho.fi
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </footer>
     </>
   )
 }

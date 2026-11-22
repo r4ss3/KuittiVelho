@@ -1,3 +1,13 @@
+import {
+  alignAccountingCategory,
+  asExpenseCategory,
+  asPaymentMethod,
+  asVatRate,
+  type ExpenseCategory,
+  type PaymentMethod,
+  type VatRate,
+} from "@/lib/accounting"
+
 const CANONICAL_FIELDS = ["päivämäärä", "myyjän nimi", "loppusumma", "ALV-erittely"] as const
 const EXTRA_FIELDS = ["Y-tunnus", "tositteen selite", "maksutapa", "kuittinumero"] as const
 
@@ -8,6 +18,11 @@ export type ReceiptExtract = {
   vendor: string | null
   amount: number | null
   vatAmount: number | null
+  selite: string | null
+  kululaji: ExpenseCategory | null
+  netAmount: number | null
+  vatRate: VatRate | null
+  paymentMethod: PaymentMethod
   missingFields: string[]
 }
 
@@ -49,14 +64,14 @@ export function asReceiptDate(value: unknown): string | null {
   return `${match[1]}-${match[2]}-${match[3]}`
 }
 
-function cleanVendor(value: unknown): string | null {
+function cleanText(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null
   const cleaned = value
     .normalize("NFKC")
     .replace(/[\u0000-\u001f]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 120)
+    .slice(0, maxLength)
   return cleaned.length > 0 ? cleaned : null
 }
 
@@ -87,11 +102,20 @@ export function parseModelJson(text: string): unknown {
 export function normalizeReceipt(input: unknown): ReceiptExtract {
   const record = input && typeof input === "object" ? (input as Record<string, unknown>) : {}
   const date = asReceiptDate(record.date)
-  const vendor = cleanVendor(record.vendor)
+  const vendor = cleanText(record.vendor, 120)
   const amount = asMoney(record.amount)
   let vatAmount = asMoney(record.vatAmount)
   if (amount !== null && vatAmount !== null && vatAmount > amount + 0.001) vatAmount = null
-
+  const selite = cleanText(record.selite, 180)
+  const vatRate = asVatRate(record.alv_prosentti ?? record.vatRate)
+  const kululaji = alignAccountingCategory(asExpenseCategory(record.kululaji), date, vatRate)
+  const paymentMethod = asPaymentMethod(record.paymentMethod ?? record.maksutapa)
+  let netAmount = asMoney(record.veroton_summa ?? record.netAmount)
+  if (amount !== null && netAmount !== null && netAmount > amount + 0.001) netAmount = null
+  if (netAmount === null && amount !== null && vatAmount !== null) {
+    const derived = roundMoney(amount - vatAmount)
+    if (derived >= 0) netAmount = derived
+  }
   const extras: string[] = []
   if (Array.isArray(record.missingFields)) {
     for (const field of record.missingFields) {
@@ -113,5 +137,5 @@ export function normalizeReceipt(input: unknown): ReceiptExtract {
     ...extras,
   ]
 
-  return { date, vendor, amount, vatAmount, missingFields }
+  return { date, vendor, amount, vatAmount, selite, kululaji, netAmount, vatRate, paymentMethod, missingFields }
 }

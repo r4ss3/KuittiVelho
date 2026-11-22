@@ -1,0 +1,93 @@
+"use client"
+
+import { useEffect, useId, useRef, useState } from "react"
+import Link from "next/link"
+import { ChevronDown } from "lucide-react"
+
+export function ProfileMenu({
+  label,
+  badge,
+}: {
+  label: string
+  badge: string
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+
+  useEffect(() => {
+    if (!open) return
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false)
+    }
+
+    function onPointer(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointer)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointer)
+    }
+  }, [open])
+
+  function close() {
+    setOpen(false)
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-haspopup="menu"
+        onClick={() => setOpen((current) => !current)}
+        className="flex max-w-[18rem] items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pr-2 pl-3 text-sm hover:bg-white/15"
+      >
+        <span className="truncate font-medium" title={label}>
+          {label}
+        </span>
+        <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[0.7rem] tracking-wide">
+          {badge}
+        </span>
+        <ChevronDown
+          className={`size-4 shrink-0 transition ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+      {open ? (
+        <div
+          id={menuId}
+          role="menu"
+          className="absolute right-0 z-40 mt-2 w-72 overflow-hidden rounded-2xl border border-line bg-card text-ink shadow-[0_24px_50px_-28px_rgba(8,20,16,0.7)]"
+        >
+          <Link role="menuitem" href="/" onClick={close} className="block px-4 py-3 text-sm hover:bg-paper">
+            Etusivu & Esittely
+          </Link>
+          <Link
+            role="menuitem"
+            href="/tyopoyta"
+            onClick={close}
+            className="block px-4 py-3 text-sm hover:bg-paper"
+          >
+            Työpöytä (Käsittele kuitit)
+          </Link>
+          <div className="border-t border-line" />
+          <form action="/auth/logout" method="post">
+            <button
+              type="submit"
+              role="menuitem"
+              className="w-full px-4 py-3 text-left text-sm hover:bg-paper"
+            >
+              Kirjaudu ulos
+            </button>
+          </form>
+        </div>
+      ) : null}
+    </div>
+  )
+}

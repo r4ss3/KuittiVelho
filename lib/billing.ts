@@ -21,14 +21,18 @@ export function entitlementFromStripeStatus(status: string): {
   }
 }
 
-export function subscriptionLabel(status: string, isPro: boolean): string {
-  if (isPro && (status === "active" || status === "trialing")) return "Pro-jäsen"
+export function subscriptionLabel(status: string, isPro: boolean, plan?: string | null): string {
+  if (isPro && (status === "active" || status === "trialing")) {
+    if (plan === "pienyrittaja") return "Pienyrittäjä"
+    if (plan === "yrittaja") return "Yrittäjä"
+    return "Pro"
+  }
   switch (status) {
     case "active":
     case "trialing":
-      return "Pro-jäsen"
+      return plan === "pienyrittaja" ? "Pienyrittäjä" : plan === "yrittaja" ? "Yrittäjä" : "Pro"
     case "free":
-      return "Ilmainen"
+      return "Kokeilu"
     case "canceled":
     case "cancelled":
       return "Peruttu"
@@ -61,24 +65,61 @@ export function isTrustedBrowserMutation(request: Request, configuredUrl?: strin
   return site === "same-origin" || site === "none"
 }
 
+export function configuredSiteUrl(
+  siteUrl = process.env.NEXT_PUBLIC_SITE_URL,
+  legacyUrl = process.env.NEXT_PUBLIC_URL,
+): string | undefined {
+  const value = (siteUrl ?? legacyUrl)?.trim()
+  return value ? value : undefined
+}
+
+/** When the public site URL is set, the request Host header is not an allowlist. */
 export function isSameOrigin(request: Request, configuredUrl?: string): boolean {
   const origin = request.headers.get("origin")
   if (!origin) return false
-  const allowed = new Set<string>()
   try {
-    allowed.add(new URL(request.url).origin)
+    return origin === appOrigin(configuredUrl)
   } catch {
-    return false
-  }
-  if (configuredUrl) {
     try {
-      const parsed = new URL(configuredUrl)
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") allowed.add(parsed.origin)
+      return origin === new URL(request.url).origin
     } catch {
-      // Virheellinen julkinen osoite ei laajenna sallittujen joukkoa.
+      return false
     }
   }
-  return allowed.has(origin)
+}
+
+export function trustedOrigin(request: Request, configuredUrl?: string): string {
+  try {
+    return appOrigin(configuredUrl)
+  } catch {
+    return new URL(request.url).origin
+  }
+}
+
+const INTERNAL_REDIRECT_BASE = "https://app.internal"
+
+export function safeNextPath(value: string | null, fallback = "/tyopoyta"): string {
+  if (!value) return fallback
+  let decoded = value
+  try {
+    decoded = decodeURIComponent(value)
+  } catch {
+    return fallback
+  }
+  if (!decoded.startsWith("/") || decoded.startsWith("//") || decoded.startsWith("/\\")) return fallback
+  if (decoded.includes("\\") || decoded.includes("://") || /[\u0000-\u001f\u007f]/.test(decoded)) {
+    return fallback
+  }
+  let url: URL
+  try {
+    url = new URL(decoded, INTERNAL_REDIRECT_BASE)
+  } catch {
+    return fallback
+  }
+  if (url.origin !== INTERNAL_REDIRECT_BASE) return fallback
+  if (!url.pathname.startsWith("/") || url.pathname.startsWith("//")) return fallback
+  if (url.pathname === "/login" || url.pathname.startsWith("/login/")) return fallback
+  return `${url.pathname}${url.search}`
 }
 
 export function appOrigin(configuredUrl: string | undefined): string {

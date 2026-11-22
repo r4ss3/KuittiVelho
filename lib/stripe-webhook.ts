@@ -3,10 +3,10 @@ import Stripe from "stripe"
 let stripe: Stripe | null = null
 
 function getStripe(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY
+  if (!key) throw new Error("CONFIG")
   if (!stripe) {
-    stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_placeholder", {
-      maxNetworkRetries: 1,
-    })
+    stripe = new Stripe(key, { maxNetworkRetries: 1 })
   }
   return stripe
 }

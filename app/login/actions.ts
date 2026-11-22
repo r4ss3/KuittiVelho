@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { takeToken } from "@/lib/rate-limit"
 import { createClient } from "@/lib/supabase/server"
-import { appOrigin } from "@/lib/billing"
+import { appOrigin, configuredSiteUrl } from "@/lib/billing"
 import type { AuthFormState } from "@/app/login/auth-state"
 
 function cleanEmail(value: FormDataEntryValue | null): string | null {
@@ -29,14 +29,13 @@ function cleanName(value: FormDataEntryValue | null): string | null {
 
 function mapAuthError(message: string): string {
   const lower = message.toLowerCase()
-  if (lower.includes("invalid login credentials")) {
+  if (
+    lower.includes("invalid login credentials") ||
+    lower.includes("email not confirmed") ||
+    lower.includes("already registered") ||
+    lower.includes("already been registered")
+  ) {
     return "Sähköposti tai salasana on virheellinen."
-  }
-  if (lower.includes("email not confirmed")) {
-    return "Vahvista sähköpostiosoitteesi ennen kirjautumista."
-  }
-  if (lower.includes("already registered") || lower.includes("already been registered")) {
-    return "Tällä sähköpostilla on jo tili. Kirjaudu sisään."
   }
   if (lower.includes("password")) {
     return "Salasana ei kelpaa. Käytä vähintään 8 merkkiä."
@@ -76,7 +75,7 @@ export async function authenticate(
     if (intent === "signup") {
       let origin = "http://localhost:3000"
       try {
-        origin = appOrigin(process.env.NEXT_PUBLIC_URL)
+        origin = appOrigin(configuredSiteUrl())
       } catch {
         origin = "http://localhost:3000"
       }
@@ -88,20 +87,29 @@ export async function authenticate(
           data: { full_name: fullName ?? "" },
         },
       })
-      if (error) return { error: mapAuthError(error.message), notice: null }
+      if (error) {
+        const lower = error.message.toLowerCase()
+        if (lower.includes("already registered") || lower.includes("already been registered")) {
+          return {
+            error: null,
+            notice: "Jos osoite on vapaa, lähetimme vahvistuslinkin sähköpostiisi.",
+          }
+        }
+        return { error: mapAuthError(error.message), notice: null }
+      }
       if (!data.session) {
         return {
           error: null,
-          notice: "Lähetimme vahvistuslinkin sähköpostiisi. Avaa linkki ja kirjaudu sen jälkeen.",
+          notice: "Jos osoite on vapaa, lähetimme vahvistuslinkin sähköpostiisi.",
         }
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) return { error: mapAuthError(error.message), notice: null }
+      if (error) return { error: "Sähköposti tai salasana on virheellinen.", notice: null }
     }
   } catch {
     return { error: "Kirjautuminen ei ole juuri nyt käytettävissä.", notice: null }
   }
 
-  redirect("/")
+  redirect("/tyopoyta")
 }

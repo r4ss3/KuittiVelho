@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
+import { connection } from "next/server"
 import { ShieldCheck } from "lucide-react"
 import { LoginForm } from "@/components/login-form"
 import { getSessionUser } from "@/lib/session"
@@ -15,9 +16,10 @@ async function LoginScreen({
 }: {
   searchParams: Promise<{ error?: string }>
 }) {
+  await connection()
   const params = await searchParams
   const user = await getSessionUser()
-  if (user) redirect("/")
+  if (user) redirect("/tyopoyta")
   return <LoginForm oauthError={params.error === "auth"} />
 }
 
@@ -44,7 +46,7 @@ export default function LoginPage({
           </li>
           <li className="flex gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Maksu tapahtuu Stripen kassalla, ei tässä sovelluksessa.
+            Maksu tapahtuu Stripen kassalla.
           </li>
         </ul>
       </section>

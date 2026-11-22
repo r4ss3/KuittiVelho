@@ -1,66 +1,83 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
+import { connection } from "next/server"
 import { Receipt } from "lucide-react"
-import { isAdminEmail } from "@/lib/auth-policy"
+import { ProfileMenu } from "@/components/profile-menu"
+import { describeAccess } from "@/lib/plans"
 import { getOwnProfile, getSessionUser } from "@/lib/session"
-import { membershipLabel } from "@/lib/usage"
 
-export function HeaderFallback() {
+const NAV = [
+  { href: "/#ominaisuudet", label: "Ominaisuudet" },
+  { href: "/hinnoittelu", label: "Hinnoittelu" },
+  { href: "/#ukk", label: "Usein kysyttyä" },
+] as const
+
+function HeaderFrame({ actions }: { actions: ReactNode }) {
   return (
     <header className="border-b border-white/10 bg-forest text-paper">
-      <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
-        <span className="font-serif text-xl">KuittiVelho</span>
-      </div>
-    </header>
-  )
-}
-
-export async function SiteHeader() {
-  const user = await getSessionUser()
-  const profile = user ? await getOwnProfile(user.id) : null
-  const isAdmin = isAdminEmail(user?.email, process.env.ADMIN_EMAIL)
-  const label = profile?.full_name?.trim() || user?.email || null
-  const isPro = profile?.is_pro === true
-
-  return (
-    <header className="border-b border-white/10 bg-forest text-paper">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-serif text-xl tracking-tight">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <Link href="/" className="mr-auto flex items-center gap-2 font-serif text-xl tracking-tight md:mr-0">
           <span className="flex size-8 items-center justify-center rounded-lg bg-white/10">
             <Receipt className="size-4" aria-hidden="true" />
           </span>
           KuittiVelho
         </Link>
-        {user && label ? (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="max-w-48 truncate font-medium" title={label}>
-              {label}
-            </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs tracking-wide">
-              {membershipLabel(isPro)}
-            </span>
-            {isAdmin ? (
-              <Link
-                href="/admin"
-                className="rounded-full px-2.5 py-1 text-paper underline-offset-4 hover:underline"
-              >
-                Ylläpito
-              </Link>
-            ) : null}
-            <form action="/auth/logout" method="post">
-              <button
-                type="submit"
-                className="rounded-full border border-white/20 px-3 py-1 hover:bg-white/10"
-              >
-                Kirjaudu ulos
-              </button>
-            </form>
-          </div>
-        ) : (
-          <Link href="/login" className="text-sm underline-offset-4 hover:underline">
-            Kirjaudu sisään
-          </Link>
-        )}
+        <nav
+          aria-label="Sivusto"
+          className="order-last flex w-full items-center justify-center gap-5 text-sm md:order-none md:flex-1"
+        >
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="text-paper/80 hover:text-white">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3">{actions}</div>
       </div>
     </header>
+  )
+}
+
+function GuestActions() {
+  return (
+    <Link
+      href="/login"
+      className="inline-flex h-10 items-center rounded-full bg-forest-deep px-4 text-sm font-semibold text-paper ring-1 ring-gold/70 hover:bg-black/25"
+    >
+      Kokeile 7 pv maksutta
+    </Link>
+  )
+}
+
+export function HeaderFallback() {
+  return (
+    <HeaderFrame actions={<GuestActions />} />
+  )
+}
+
+export async function SiteHeader() {
+  await connection()
+  const user = await getSessionUser()
+  const profile = user ? await getOwnProfile(user.id) : null
+  const label = profile?.full_name?.trim() || user?.email || null
+  const access = profile
+    ? describeAccess({
+        plan: profile.plan,
+        isPro: profile.is_pro,
+        receiptsUsed: profile.receipts_used,
+        createdAt: profile.created_at,
+      })
+    : null
+
+  return (
+    <HeaderFrame
+      actions={
+        user && label && access ? (
+          <ProfileMenu label={label} badge={access.badge} />
+        ) : (
+          <GuestActions />
+        )
+      }
+    />
   )
 }

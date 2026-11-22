@@ -1,11 +1,12 @@
-import { appOrigin, isSameOrigin, stripeCustomerId } from "@/lib/billing"
+import { appOrigin, configuredSiteUrl, isSameOrigin, stripeCustomerId } from "@/lib/billing"
 import { jsonError, jsonOk } from "@/lib/http"
+import { effectivePlan, parsePaidPlan, stripePriceId } from "@/lib/plans"
 import { takeToken } from "@/lib/rate-limit"
 import { getStripeClient } from "@/lib/stripe-webhook"
 import { createClient } from "@/lib/supabase/server"
 
 export async function POST(request: Request) {
-  if (!isSameOrigin(request, process.env.NEXT_PUBLIC_URL)) {
+  if (!isSameOrigin(request, configuredSiteUrl())) {
     return jsonError("BAD_REQUEST", 403)
   }
 
@@ -24,24 +25,36 @@ export async function POST(request: Request) {
     return jsonError("RATE_LIMITED", 429)
   }
 
-  const priceId = process.env.STRIPE_PRICE_ID
-  if (!priceId || !priceId.startsWith("price_")) return jsonError("CONFIG", 503)
+  let requested: unknown
+  try {
+    const body = (await request.json()) as { plan?: unknown }
+    requested = body?.plan
+  } catch {
+    return jsonError("BAD_REQUEST", 400)
+  }
+  const plan = parsePaidPlan(requested)
+  if (!plan) return jsonError("BAD_REQUEST", 400)
+
+  const priceId = stripePriceId(plan, process.env)
+  if (!priceId) return jsonError("CONFIG", 503)
 
   let origin: string
   try {
-    origin = appOrigin(process.env.NEXT_PUBLIC_URL)
+    origin = appOrigin(configuredSiteUrl())
   } catch {
     return jsonError("CONFIG", 503)
   }
 
   const profile = await supabase
     .from("profiles")
-    .select("is_pro, stripe_customer_id")
+    .select("is_pro, plan, stripe_customer_id")
     .eq("id", data.user.id)
     .maybeSingle()
 
   if (profile.error || !profile.data) return jsonError("PROFILE_MISSING", 409)
-  if (profile.data.is_pro === true) return jsonError("ALREADY_PRO", 409)
+  if (profile.data.is_pro === true && effectivePlan(profile.data.plan, true) === plan) {
+    return jsonError("ALREADY_PRO", 409)
+  }
 
   const customer = stripeCustomerId(profile.data.stripe_customer_id)
 
@@ -52,10 +65,10 @@ export async function POST(request: Request) {
       locale: "fi",
       client_reference_id: data.user.id,
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${origin}/?checkout=success`,
-      cancel_url: `${origin}/?checkout=cancel`,
-      metadata: { user_id: data.user.id },
-      subscription_data: { metadata: { user_id: data.user.id } },
+      success_url: `${origin}/tyopoyta?checkout=success`,
+      cancel_url: `${origin}/tyopoyta?checkout=cancel`,
+      metadata: { user_id: data.user.id, plan },
+      subscription_data: { metadata: { user_id: data.user.id, plan } },
       ...(customer ? { customer } : { customer_email: data.user.email }),
     })
 

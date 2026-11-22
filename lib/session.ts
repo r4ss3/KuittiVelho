@@ -17,6 +17,8 @@ export type ViewerProfile = {
   full_name: string | null
   receipts_used: number
   is_pro: boolean
+  plan: string
+  created_at: string
   subscription_status: string
 }
 
@@ -42,7 +44,7 @@ export const getOwnProfile = cache(async (userId: string): Promise<ViewerProfile
     const supabase = await createClient()
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, email, full_name, receipts_used, is_pro, subscription_status")
+      .select("id, email, full_name, receipts_used, is_pro, plan, created_at, subscription_status")
       .eq("id", userId)
       .maybeSingle()
 
@@ -54,6 +56,8 @@ export const getOwnProfile = cache(async (userId: string): Promise<ViewerProfile
       full_name: typeof data.full_name === "string" ? data.full_name : null,
       receipts_used: toSafeCount(data.receipts_used),
       is_pro: data.is_pro === true,
+      plan: typeof data.plan === "string" ? data.plan : "trial",
+      created_at: typeof data.created_at === "string" ? data.created_at : "",
       subscription_status:
         typeof data.subscription_status === "string" ? data.subscription_status : "free",
     }

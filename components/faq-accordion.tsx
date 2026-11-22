@@ -7,7 +7,7 @@ const QUESTIONS = [
   {
     question: "Miten KuittiVelho toimii?",
     answer:
-      "Pudotat PDF-laskun tai kuvan kuitista selaimeen. Tekoäly lukee päivämäärän, myyjän, loppusumman ja ALV-erittelyn, nimeää tositteen ja merkitsee puuttuvat tiedot. Sen jälkeen lataat ZIP-paketin, jossa on nimetyt tiedostot ja yhteenveto.csv.",
+      "Pudotat PDF-laskun tai kuvan kuitista selaimeen. Tekoäly lukee päivämäärän, myyjän, loppusumman ja ALV-erittelyn, nimeää tositteen ja merkitsee puuttuvat tiedot. Sen jälkeen lataat ZIP-paketin, jossa on nimetyt tiedostot ja yhteenveto.xlsx (Excel).",
   },
   {
     question: "Kelpaavatko sekä sähköiset PDF-laskut että paperikuitit?",
@@ -27,13 +27,13 @@ const QUESTIONS = [
   {
     question: "Miten ilmainen kokeilu ja tilaus toimivat?",
     answer:
-      "Saat 5 ilmaista kuittia heti tilin luotuasi. Jos haluat jatkaa rajattomalla käytöllä, voit aktivoida Pro-tilauksen (14,90 € / kk) turvallisesti Stripen kautta ja peruuttaa sen milloin tahansa yhdellä klikkauksella.",
+      "Saat 7 päivän ilmaisen kokeilun ilman korttia (enintään 30 kuittia). Sen jälkeen voit valita kuukausipaketin tai tilata rajattoman yrityslisenssin kertamaksulla laskulla.",
   },
 ] as const
 
 export function FaqAccordion() {
   const baseId = useId()
-  const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
     <div className="divide-y divide-line border-y border-line">

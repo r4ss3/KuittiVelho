@@ -9,9 +9,12 @@ import {
   isSameOrigin,
   isTrustedBrowserMutation,
   isUuid,
+  safeNextPath,
   stripeCustomerId,
 } from "./billing"
 import { buildSummaryCsv, csvCell } from "./csv"
+import { buildSummaryWorkbook } from "./summary-workbook"
+import ExcelJS from "exceljs"
 import { detectReceiptType, resolveReceiptType } from "./files"
 import {
   applyRunningNumber,
@@ -21,8 +24,10 @@ import {
 } from "./filenames"
 import { clearRateLimits, takeToken } from "./rate-limit"
 import { normalizeReceipt, parseModelJson } from "./receipts"
+import { fittedPhotoSize, isRetryableReceiptFailure, shouldResizePhoto } from "./receipt-batch"
 import { isSupabaseConfigured } from "./supabase/env"
-import { canProcessReceipt, usageLabel } from "./usage"
+import { normalizeBusinessId, parseLicenseOrder } from "./license-order"
+import { describeAccess, planFromPriceId, stripePriceId, trialDaysRemaining } from "./plans"
 
 describe("ylläpitäjän tunnistus", () => {
   it("hylkää tyhjän osoitteen", () => {
@@ -40,23 +45,180 @@ describe("ylläpitäjän tunnistus", () => {
   })
 })
 
-describe("käyttöraja", () => {
-  it("näyttää jäljellä olevat ilmaiskuitit", () => {
-    assert.equal(usageLabel(2, false), "Ilmaisia kuitteja jäljellä: 3 / 5")
-    assert.equal(usageLabel(5, false), "Ilmaisia kuitteja jäljellä: 0 / 5")
-    assert.equal(usageLabel(9, true), "Pro-tili: Rajaton käyttö")
+describe("yrityslisenssin tilaus", () => {
+  it("hyväksyy Y-tunnuksen muodossa 1234567-8", () => {
+    assert.equal(normalizeBusinessId("2135123-5"), "2135123-5")
+    assert.equal(normalizeBusinessId("1572860-0"), "1572860-0")
+    assert.equal(normalizeBusinessId(" 0737546-2 "), "0737546-2")
+    assert.equal(normalizeBusinessId("12345678"), null)
+    assert.equal(normalizeBusinessId("2135123"), null)
   })
 
-  it("estää kuudennen ilmaisen kuitin", () => {
-    assert.equal(canProcessReceipt(4, false), true)
-    assert.equal(canProcessReceipt(5, false), false)
-    assert.equal(canProcessReceipt(5, true), true)
+  it("hyväksyy täyden tilauksen ja hylkää puutteellisen", () => {
+    const order = parseLicenseOrder({
+      companyName: " Esimerkki Oy ",
+      businessId: "1572860-0",
+      contactName: " Aino A ",
+      contactEmail: "Tuki@Esimerkki.fi",
+      billingMethod: "email",
+      einvoiceAddress: " 003715728600 ",
+      reference: "  viite  ",
+    })
+    assert.deepEqual(order, {
+      companyName: "Esimerkki Oy",
+      businessId: "1572860-0",
+      contactName: "Aino A",
+      contactEmail: "tuki@esimerkki.fi",
+      billingMethod: "email",
+      einvoiceAddress: null,
+      operatorCode: null,
+      reference: "viite",
+    })
+    const einvoice = parseLicenseOrder({
+      companyName: "Esimerkki Oy",
+      businessId: "1572860-0",
+      contactName: "Aino A",
+      contactEmail: "tuki@esimerkki.fi",
+      billingMethod: "einvoice",
+      einvoiceAddress: "003715728600",
+      operatorCode: "OKOYFIHH",
+    })
+    assert.equal(einvoice?.billingMethod, "einvoice")
+    assert.equal(einvoice?.einvoiceAddress, "003715728600")
+    assert.equal(einvoice?.operatorCode, "OKOYFIHH")
+    assert.equal(
+      parseLicenseOrder({
+        companyName: "Oy",
+        businessId: "1572860-0",
+        contactName: "Aino A",
+        contactEmail: "ei-osoite",
+        billingMethod: "email",
+      }),
+      null,
+    )
+    assert.equal(
+      parseLicenseOrder({
+        companyName: "Esimerkki Oy",
+        businessId: "1572860-0",
+        contactName: "Aino A",
+        contactEmail: "tuki@esimerkki.fi",
+        billingMethod: "einvoice",
+        einvoiceAddress: "003715728600",
+      }),
+      null,
+    )
+    const aliased = parseLicenseOrder({
+      company_name: "Esimerkki Oy",
+      y_tunnus: "1572860-0",
+      contact_name: "Aino A",
+      email: "tuki@esimerkki.fi",
+      billing_method: "Verkkolasku (OVT)",
+      ovt_address: "003715728600",
+      operator_code: "OKOYFIHH",
+      reference: "viite",
+    })
+    assert.equal(aliased?.companyName, "Esimerkki Oy")
+    assert.equal(aliased?.businessId, "1572860-0")
+    assert.equal(aliased?.contactEmail, "tuki@esimerkki.fi")
+    assert.equal(aliased?.billingMethod, "einvoice")
+    assert.equal(aliased?.einvoiceAddress, "003715728600")
+    assert.equal(aliased?.operatorCode, "OKOYFIHH")
+  })
+})
+
+describe("käyttöraja", () => {
+  const start = new Date("2026-11-15T00:00:00.000Z")
+
+  it("näyttää 7 päivän kokeilun ja jäljellä olevat kuitit", () => {
+    const access = describeAccess({
+      plan: "trial",
+      isPro: false,
+      receiptsUsed: 2,
+      createdAt: start,
+      now: start,
+    })
+    assert.equal(trialDaysRemaining(start, start), 7)
+    assert.equal(access.allowed, true)
+    assert.equal(access.label, "7 pv kokeilua jäljellä • 28 / 30 kuittia")
+    assert.equal(access.badge, "Kokeilu")
+  })
+
+  it("sulkee kokeilun 7 päivän tai 30 kuitin jälkeen", () => {
+    const expired = describeAccess({
+      plan: "trial",
+      isPro: false,
+      receiptsUsed: 4,
+      createdAt: start,
+      now: new Date(start.getTime() + 7 * 86_400_000),
+    })
+    assert.equal(expired.allowed, false)
+    assert.equal(expired.reason, "trial_expired")
+
+    const full = describeAccess({
+      plan: "trial",
+      isPro: false,
+      receiptsUsed: 30,
+      createdAt: start,
+      now: new Date(start.getTime() + 86_400_000),
+    })
+    assert.equal(full.allowed, false)
+    assert.equal(full.reason, "limit")
+  })
+
+  it("rajaa kuukausipaketit ja jättää Pron avoimeksi", () => {
+    const small = describeAccess({
+      plan: "pienyrittaja",
+      isPro: true,
+      receiptsUsed: 200,
+      createdAt: start,
+      now: start,
+    })
+    assert.equal(small.allowed, false)
+    assert.equal(small.badge, "Pienyrittäjä")
+
+    const open = describeAccess({
+      plan: "yrittaja",
+      isPro: true,
+      receiptsUsed: 10,
+      createdAt: start,
+      now: start,
+    })
+    assert.equal(open.allowed, true)
+    assert.equal(open.label, "Yrittäjä • 490 / 500 kuittia")
+
+    const pro = describeAccess({
+      plan: "trial",
+      isPro: true,
+      receiptsUsed: 900,
+      createdAt: start,
+      now: start,
+    })
+    assert.equal(pro.plan, "pro")
+    assert.equal(pro.allowed, true)
+    assert.equal(pro.label, "Pro • Rajaton määrä kuitteja")
+  })
+
+  it("lukee Stripe-hinnat paketeittain", () => {
+    const env = {
+      STRIPE_PRICE_PIENYRITTAJA: "price_small",
+      STRIPE_PRICE_YRITTAJA: "price_mid",
+      STRIPE_PRICE_ID: "price_legacy",
+    }
+    assert.equal(stripePriceId("pienyrittaja", env), "price_small")
+    assert.equal(stripePriceId("pro", env), "price_legacy")
+    assert.equal(stripePriceId("yrittaja", { STRIPE_PRICE_YRITTAJA: "not-a-price" }), null)
+    assert.equal(planFromPriceId("price_mid", env), "yrittaja")
   })
 })
 
 describe("tiedostonimet", () => {
   it("poistaa polun ja vaaralliset merkit", () => {
     assert.equal(sanitizeFilenamePart("../../etc/passwd", "kuitti"), "etcpasswd")
+    assert.equal(sanitizeFilenamePart("..\0../lasku", "kuitti"), "lasku")
+    assert.equal(
+      suggestedBasename({ date: "2026-03-01", vendor: "../..\0evil", amount: 1 }),
+      "2026-03-01_evil_1.00",
+    )
     assert.equal(sanitizeFilenamePart("CON", "kuitti"), "kuitti")
     assert.equal(sanitizeFilenamePart("Äänekosken kauppa", "kuitti"), "Äänekosken_kauppa")
   })
@@ -79,6 +241,27 @@ describe("tiedostonimet", () => {
   })
 })
 
+describe("kuittijono", () => {
+  it("pienentää vain yli 1,5 Mt kuvat ja rajaa pisimmän sivun 1600 pikseliin", () => {
+    assert.equal(shouldResizePhoto("image/jpeg", 1_500_000), false)
+    assert.equal(shouldResizePhoto("image/jpeg", Math.round(1.5 * 1024 * 1024) + 1), true)
+    assert.equal(shouldResizePhoto("image/png", Math.round(1.5 * 1024 * 1024) + 1), true)
+    assert.equal(shouldResizePhoto("application/pdf", 8_000_000), false)
+    assert.deepEqual(fittedPhotoSize(3200, 1600), { width: 1600, height: 800 })
+    assert.deepEqual(fittedPhotoSize(1200, 900), { width: 1200, height: 900 })
+  })
+
+  it("yrittää uudelleen vain verkon ja 429-, 502- ja 504-vastaukset", () => {
+    assert.equal(isRetryableReceiptFailure(null, true), true)
+    assert.equal(isRetryableReceiptFailure(429, false), true)
+    assert.equal(isRetryableReceiptFailure(502, false), true)
+    assert.equal(isRetryableReceiptFailure(504, false), true)
+    assert.equal(isRetryableReceiptFailure(400, false), false)
+    assert.equal(isRetryableReceiptFailure(402, false), false)
+    assert.equal(isRetryableReceiptFailure(401, false), false)
+  })
+})
+
 describe("csv", () => {
   it("estää kaavasyötteen ja käyttää puolipistettä", () => {
     assert.equal(csvCell('=HYPERLINK("http://evil")').startsWith(`"'=`), true)
@@ -87,18 +270,87 @@ describe("csv", () => {
         voucher: "001",
         date: "2026-03-01",
         vendor: "=cmd",
+        selite: "Toimistotarvikkeet",
+        kululaji: "Ostot ja tarvikkeet",
+        netAmount: 10.81,
+        vatRate: "14 %",
         amount: 12.5,
         vatAmount: 1.69,
+        paymentMethod: "Käteinen",
         filename: "001_kuitti.pdf",
         missingFields: ["Y-tunnus"],
-        originalName: "kuitti.pdf",
       },
     ])
     assert.equal(csv.startsWith("\uFEFFTositenumero;Päivämäärä;"), true)
+    assert.equal(csv.includes("Maksutapa"), true)
+    assert.equal(csv.includes("Käteinen"), true)
     assert.equal(csv.includes("01.03.2026"), true)
     assert.equal(csv.includes("12,50"), true)
     assert.equal(csv.includes("1,69"), true)
     assert.equal(csv.includes("Ei"), true)
+  })
+})
+
+describe("excel-yhteenveto", () => {
+  it("kirjoittaa kaavat, muotoilut ja sarakeleveydet", async () => {
+    const bytes = await buildSummaryWorkbook([
+      {
+        voucher: "001",
+        date: "2024-08-15",
+        vendor: '=HYPERLINK("http://evil")',
+        selite: "Toimistotarvikkeet ja tulostinpaperi toimistolle",
+        kululaji: "Myynti 25,5 %",
+        netAmount: 10.81,
+        vatRate: "24 %",
+        amount: 12.5,
+        vatAmount: 1.69,
+        paymentMethod: "Pankkikortti",
+        filename: "001_kuitti.pdf",
+        missingFields: ["Y-tunnus"],
+      },
+    ])
+    const book = new ExcelJS.Workbook()
+    await book.xlsx.load(Buffer.from(bytes) as unknown as Parameters<typeof book.xlsx.load>[0])
+    const sheet = book.getWorksheet("Yhteenveto")
+    assert.ok(sheet)
+    assert.equal(sheet.getCell("A1").value, "Tositenumero")
+    assert.equal(sheet.getCell("J1").value, "Maksutapa")
+    assert.equal(sheet.getCell("M1").value, "Puuttuvat tiedot")
+    assert.equal(sheet.getCell("A2").value, "001")
+    assert.equal(sheet.getCell("B2").value, "15.08.2024")
+    assert.equal(sheet.getCell("C2").value, '=HYPERLINK("http://evil")')
+    assert.equal(sheet.getCell("E2").value, "Myynti 24 %")
+    assert.equal(sheet.getCell("F2").value, 10.81)
+    assert.equal(sheet.getCell("F2").numFmt, '#,##0.00 "€"')
+    assert.equal(sheet.getCell("G2").value, 0.24)
+    assert.equal(sheet.getCell("G2").numFmt, "0.0%")
+    assert.deepEqual(sheet.getCell("H2").value, { formula: "ROUND(F2*G2, 2)", result: 2.59 })
+    assert.equal(sheet.getCell("H2").numFmt, '#,##0.00 "€"')
+    assert.deepEqual(sheet.getCell("I2").value, { formula: "F2+H2", result: 13.4 })
+    assert.equal(sheet.getCell("I2").numFmt, '#,##0.00 "€"')
+    assert.equal(sheet.getCell("J2").value, "Pankkikortti")
+    assert.equal(sheet.getCell("L2").value, "Ei")
+    assert.equal(sheet.getCell("A3").value, null)
+    assert.equal(sheet.getCell("A4").value, "YHTEENSÄ")
+    assert.deepEqual(sheet.getCell("F4").value, { formula: "SUM(F2:F2)" })
+    assert.deepEqual(sheet.getCell("H4").value, { formula: "SUM(H2:H2)" })
+    assert.deepEqual(sheet.getCell("I4").value, { formula: "SUM(I2:I2)" })
+    assert.equal(sheet.getCell("F4").numFmt, '#,##0.00 "€"')
+    const headerFill = sheet.getCell("A1").fill
+    assert.equal(headerFill.type, "pattern")
+    if (headerFill.type === "pattern") assert.equal(headerFill.fgColor?.argb, "FF113227")
+    assert.equal(sheet.getCell("A1").font?.bold, true)
+    assert.equal(sheet.getCell("A1").font?.color?.argb, "FFFFFFFF")
+    const stripe = sheet.getCell("B2").fill
+    assert.equal(stripe.type, "pattern")
+    if (stripe.type === "pattern") assert.equal(stripe.fgColor?.argb, "FFFAF8F5")
+    assert.equal(sheet.views[0]?.state, "frozen")
+    assert.equal(sheet.views[0]?.ySplit, 1)
+    assert.equal(sheet.autoFilter, "A1:M2")
+    const selite = "Toimistotarvikkeet ja tulostinpaperi toimistolle"
+    assert.ok((sheet.getColumn(4).width ?? 0) >= selite.length + 5)
+    assert.ok((sheet.getColumn(1).width ?? 0) >= 14)
+    assert.ok((sheet.getColumn(11).width ?? 0) >= "001_kuitti.pdf".length + 5)
   })
 })
 
@@ -149,6 +401,47 @@ describe("kuitin normalisointi", () => {
     assert.equal(receipt.missingFields.includes("ALV-erittely"), true)
   })
 
+  it("normalisoi selitteen, kululajin, verottoman summan ja ALV-kannan", () => {
+    const receipt = normalizeReceipt({
+      date: "2026-03-01",
+      vendor: "Verkkokauppa",
+      amount: 125.5,
+      vatAmount: 25.5,
+      selite: "  Tulostinpaperi  ",
+      kululaji: "it ja ohjelmistot",
+      veroton_summa: null,
+      alv_prosentti: "25.5%",
+      missingFields: [],
+    })
+    assert.equal(receipt.selite, "Tulostinpaperi")
+    assert.equal(receipt.kululaji, "IT ja ohjelmistot")
+    assert.equal(receipt.netAmount, 100)
+    assert.equal(receipt.vatRate, "25,5 %")
+    assert.equal(receipt.paymentMethod, "Ei mainittu")
+    assert.equal(normalizeReceipt({ kululaji: "Keksitty tili" }).kululaji, null)
+    assert.equal(normalizeReceipt({ kululaji: "Pienhankinnat / Kalusto" }).kululaji, "Pienhankinnat / Kalusto")
+    assert.equal(normalizeReceipt({ kululaji: "myynti 25,5 %" }).kululaji, "Myynti 25,5 %")
+    assert.equal(normalizeReceipt({ kululaji: "Vakuutukset ja rahoituskulut" }).kululaji, "Vakuutukset ja rahoituskulut")
+    assert.equal(
+      normalizeReceipt({ date: "2024-08-31", kululaji: "Myynti 25,5 %", alv_prosentti: "25,5 %" }).kululaji,
+      "Myynti 24 %",
+    )
+    assert.equal(
+      normalizeReceipt({ date: "2026-03-01", kululaji: "Tavaraostot 25,5 %", alv_prosentti: "24 %" }).kululaji,
+      "Tavaraostot 24 %",
+    )
+    assert.equal(
+      normalizeReceipt({ date: "2024-09-01", kululaji: "Palveluostot 24 %", alv_prosentti: "25,5 %" }).kululaji,
+      "Palveluostot 25,5 %",
+    )
+    assert.equal(
+      normalizeReceipt({ date: "2024-08-01", kululaji: "Myynti 14 %", alv_prosentti: "14 %" }).kululaji,
+      "Myynti 14 %",
+    )
+    assert.equal(normalizeReceipt({ paymentMethod: "Pankkikortti" }).paymentMethod, "Pankkikortti")
+    assert.equal(normalizeReceipt({ paymentMethod: "../etc/passwd" }).paymentMethod, "Ei mainittu")
+  })
+
   it("lukee JSON-vastauksen myös koodilohkon keskeltä", () => {
     const parsed = parseModelJson('```json\n{"date":"2026-01-02","vendor":"A","amount":1,"vatAmount":0,"missingFields":[]}\n```')
     assert.equal((parsed as { vendor: string }).vendor, "A")
@@ -183,6 +476,15 @@ describe("laskutus", () => {
       headers: { origin: "https://kuitti.example" },
     })
     assert.equal(isSameOrigin(same, "https://kuitti.example"), true)
+    const poisoned = new Request("https://evil.example/api/checkout", {
+      headers: { origin: "https://evil.example" },
+    })
+    assert.equal(isSameOrigin(poisoned, "https://kuitti.example"), false)
+    assert.equal(safeNextPath("/tyopoyta"), "/tyopoyta")
+    assert.equal(safeNextPath("//evil.example"), "/tyopoyta")
+    assert.equal(safeNextPath("/%2F%2Fevil.example"), "/tyopoyta")
+    assert.equal(safeNextPath("https://evil.example"), "/tyopoyta")
+    assert.equal(safeNextPath("/\\evil.example"), "/tyopoyta")
   })
 
   it("hyväksyy saman sivuston lomakkeen ilman originia", () => {

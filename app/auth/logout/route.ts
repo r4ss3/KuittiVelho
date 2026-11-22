@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server"
+import { configuredSiteUrl, isTrustedBrowserMutation, trustedOrigin } from "@/lib/billing"
 import { createClient } from "@/lib/supabase/server"
-import { isTrustedBrowserMutation } from "@/lib/billing"
 
 export async function POST(request: Request) {
-  if (!isTrustedBrowserMutation(request, process.env.NEXT_PUBLIC_URL)) {
-    return NextResponse.redirect(new URL("/login", request.url), { status: 303 })
+  const origin = trustedOrigin(request, configuredSiteUrl())
+  if (!isTrustedBrowserMutation(request, configuredSiteUrl())) {
+    return NextResponse.redirect(new URL("/", origin), { status: 303 })
   }
 
   try {
@@ -14,5 +15,5 @@ export async function POST(request: Request) {
     // Ohjataan ulos myös silloin, kun istunnon sulkeminen epäonnistuu.
   }
 
-  return NextResponse.redirect(new URL("/login", request.url), { status: 303 })
+  return NextResponse.redirect(new URL("/", origin), { status: 303 })
 }

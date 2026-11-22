@@ -2,8 +2,9 @@ import { extensionForMime, resolveReceiptType } from "@/lib/files"
 import { suggestedBasename } from "@/lib/filenames"
 import { readReceipt } from "@/lib/gemini"
 import { jsonError, jsonOk } from "@/lib/http"
-import { isSameOrigin } from "@/lib/billing"
-import { MAX_RECEIPT_BYTES, MAX_REQUEST_BYTES, FREE_RECEIPT_LIMIT } from "@/lib/constants"
+import { configuredSiteUrl, isSameOrigin } from "@/lib/billing"
+import { MAX_RECEIPT_BYTES, MAX_REQUEST_BYTES } from "@/lib/constants"
+import { PLAN_RECEIPT_LIMIT, type PlanId } from "@/lib/plans"
 import { takeToken } from "@/lib/rate-limit"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
@@ -16,13 +17,27 @@ type CreditResult = {
   reason?: string
   receipts_used?: number
   is_pro?: boolean
+  plan?: string
+}
+
+function asPlan(value: unknown): PlanId {
+  if (value === "pienyrittaja" || value === "yrittaja" || value === "pro" || value === "trial") return value
+  return "trial"
 }
 
 const MIN_BYTES = 32
 
+function clientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+  return forwarded || request.headers.get("x-real-ip") || "local"
+}
+
 export async function POST(request: Request) {
-  if (!isSameOrigin(request, process.env.NEXT_PUBLIC_URL)) {
+  if (!isSameOrigin(request, configuredSiteUrl())) {
     return jsonError("BAD_REQUEST", 403)
+  }
+  if (!takeToken(`receipt-ip:${clientKey(request)}`, 20, 60_000)) {
+    return jsonError("RATE_LIMITED", 429)
   }
 
   const declaredLength = request.headers.get("content-length")
@@ -82,13 +97,17 @@ export async function POST(request: Request) {
   const credit = consumed.data as CreditResult
   const receiptsUsed = toSafeCount(credit.receipts_used)
   const isPro = credit.is_pro === true
+  const plan = asPlan(credit.plan)
+  const limit = PLAN_RECEIPT_LIMIT[plan]
 
   if (credit.allowed !== true) {
     if (credit.reason === "missing") return jsonError("PROFILE_MISSING", 409)
-    return jsonError("LIMIT_REACHED", 402, {
+    return jsonError(credit.reason === "trial_expired" ? "TRIAL_EXPIRED" : "LIMIT_REACHED", 402, {
       receiptsUsed,
       isPro,
-      limit: FREE_RECEIPT_LIMIT,
+      plan,
+      limit,
+      reason: credit.reason ?? "limit",
     })
   }
 
@@ -99,20 +118,26 @@ export async function POST(request: Request) {
       vendor: receipt.vendor,
       amount: receipt.amount,
       vatAmount: receipt.vatAmount,
+      selite: receipt.selite,
+      kululaji: receipt.kululaji,
+      netAmount: receipt.netAmount,
+      vatRate: receipt.vatRate,
+      paymentMethod: receipt.paymentMethod,
       missingFields: receipt.missingFields,
       suggestedFilename: suggestedBasename(receipt),
       extension: extensionForMime(mime),
       receiptsUsed,
       isPro,
-      limit: FREE_RECEIPT_LIMIT,
+      plan,
+      limit,
     })
-  } catch (failure) {
+  } catch (error) {
     const refund = await admin.rpc("refund_receipt_credit", { profile_id: data.user.id })
     if (refund.error) console.error("receipt credit refund failed")
-    if (failure instanceof Error && failure.message === "CONFIG") {
+    console.error("receipt read failed:", error)
+    if (error instanceof Error && error.message === "CONFIG") {
       return jsonError("CONFIG", 503)
     }
-    console.error("receipt read failed")
     return jsonError("UPSTREAM", 502)
   }
 }

@@ -2,11 +2,15 @@ export type SummaryRow = {
   voucher: string
   date: string | null
   vendor: string | null
-  amount: number | null
+  selite: string | null
+  kululaji: string | null
+  netAmount: number | null
+  vatRate: string | null
   vatAmount: number | null
+  amount: number | null
+  paymentMethod: string | null
   filename: string
   missingFields: string[]
-  originalName: string
 }
 
 export function formatFiNumber(value: number | null): string {
@@ -32,12 +36,16 @@ export function buildSummaryCsv(rows: SummaryRow[]): string {
     "Tositenumero",
     "Päivämäärä",
     "Toimittaja",
-    "Summa EUR",
+    "Selite",
+    "Kululaji / Tili",
+    "Veroton EUR",
+    "ALV %",
     "ALV EUR",
+    "Yhteensä EUR",
+    "Maksutapa",
     "Tiedostonimi",
     "Kirjanpitokelpoinen",
     "Puuttuvat tiedot",
-    "Alkuperäinen tiedosto",
   ]
 
   const lines = rows.map((row) =>
@@ -45,12 +53,16 @@ export function buildSummaryCsv(rows: SummaryRow[]): string {
       row.voucher,
       formatFiDate(row.date),
       row.vendor ?? "",
-      formatFiNumber(row.amount),
+      row.selite ?? "",
+      row.kululaji ?? "",
+      formatFiNumber(row.netAmount),
+      row.vatRate ?? "",
       formatFiNumber(row.vatAmount),
+      formatFiNumber(row.amount),
+      row.paymentMethod ?? "Ei mainittu",
       row.filename,
       row.missingFields.length === 0 ? "Kyllä" : "Ei",
       row.missingFields.join(", "),
-      row.originalName,
     ]
       .map(csvCell)
       .join(";"),

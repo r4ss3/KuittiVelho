@@ -9,6 +9,18 @@ import { createClient } from "@/lib/supabase/client"
 
 type Provider = "google" | "azure"
 
+function oauthCallbackUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_URL
+  if (configured) {
+    try {
+      return `${new URL(configured).origin}/auth/callback`
+    } catch {
+      // Virheellinen osoite jätetään selaimen omaan originiiin.
+    }
+  }
+  return `${window.location.origin}/auth/callback`
+}
+
 export function LoginForm({ oauthError }: { oauthError: boolean }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin")
   const [state, action, pending] = useActionState(authenticate, initialAuthState)
@@ -25,7 +37,7 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: oauthCallbackUrl(),
           scopes: "email profile",
           queryParams:
             provider === "google"
