@@ -3,6 +3,7 @@ import { jsonError, jsonOk } from "@/lib/http"
 import { effectivePlan, parsePaidPlan, stripePriceId } from "@/lib/plans"
 import { takeToken } from "@/lib/rate-limit"
 import { getStripeClient } from "@/lib/stripe-webhook"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 export async function POST(request: Request) {
@@ -45,18 +46,22 @@ export async function POST(request: Request) {
     return jsonError("CONFIG", 503)
   }
 
-  const profile = await supabase
-    .from("profiles")
-    .select("is_pro, plan, stripe_customer_id")
-    .eq("id", data.user.id)
-    .maybeSingle()
-
-  if (profile.error || !profile.data) return jsonError("PROFILE_MISSING", 409)
-  if (profile.data.is_pro === true && effectivePlan(profile.data.plan, true) === plan) {
-    return jsonError("ALREADY_PRO", 409)
+  let customer: string | null
+  try {
+    const admin = createAdminClient()
+    const profile = await admin
+      .from("profiles")
+      .select("is_pro, plan, stripe_customer_id")
+      .eq("id", data.user.id)
+      .maybeSingle()
+    if (profile.error || !profile.data) return jsonError("PROFILE_MISSING", 409)
+    if (profile.data.is_pro === true && effectivePlan(profile.data.plan, true) === plan) {
+      return jsonError("ALREADY_PRO", 409)
+    }
+    customer = stripeCustomerId(profile.data.stripe_customer_id)
+  } catch {
+    return jsonError("CONFIG", 503)
   }
-
-  const customer = stripeCustomerId(profile.data.stripe_customer_id)
 
   try {
     const stripe = getStripeClient()

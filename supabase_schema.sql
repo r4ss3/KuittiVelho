@@ -403,4 +403,46 @@ create policy "Service role manages license orders"
   using (true)
   with check (true);
 
+-- Kirjautunut saa lukea vain oman rivinsä käyttöön tarvittavat sarakkeet.
+-- Laskutustunnusta, kiintiökuukautta ja tilauksen raakatilaa ei myönnetä selaimelle.
+revoke select on table public.profiles from anon, authenticated;
+grant select (
+  id,
+  email,
+  full_name,
+  receipts_used,
+  is_pro,
+  plan,
+  created_at
+) on table public.profiles to authenticated;
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  created_at timestamptz not null default now(),
+  unsubscribed_at timestamptz,
+  constraint newsletter_subscribers_email_len check (char_length(email) between 3 and 254),
+  constraint newsletter_subscribers_email_format check (email ~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$')
+);
+
+create unique index if not exists newsletter_subscribers_email_key
+  on public.newsletter_subscribers (email);
+
+alter table public.newsletter_subscribers enable row level security;
+alter table public.newsletter_subscribers force row level security;
+
+revoke all on table public.newsletter_subscribers from public, anon, authenticated;
+grant all on table public.newsletter_subscribers to service_role;
+
+drop policy if exists "Deny browser access to newsletter" on public.newsletter_subscribers;
+create policy "Deny browser access to newsletter"
+  on public.newsletter_subscribers
+  for all
+  to anon, authenticated
+  using (false)
+  with check (false);
+
+comment on table public.newsletter_subscribers is
+  'Uutiskirjeen osoitteet. Selain ei lue eikä kirjoita taulua. Peruutus merkitään unsubscribed_at-sarakkeeseen.';
+
 notify pgrst, 'reload schema';

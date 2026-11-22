@@ -27,6 +27,7 @@ import { normalizeReceipt, parseModelJson } from "./receipts"
 import { fittedPhotoSize, isRetryableReceiptFailure, shouldResizePhoto } from "./receipt-batch"
 import { isSupabaseConfigured } from "./supabase/env"
 import { normalizeBusinessId, parseLicenseOrder } from "./license-order"
+import { cleanSubscriberEmail, hasMarketingConsent } from "./newsletter"
 import { describeAccess, planFromPriceId, stripePriceId, trialDaysRemaining } from "./plans"
 
 describe("ylläpitäjän tunnistus", () => {
@@ -530,6 +531,16 @@ describe("pyyntöraja", () => {
     assert.equal(takeToken("user", 2, 1_000, 11), true)
     assert.equal(takeToken("user", 2, 1_000, 12), false)
     assert.equal(takeToken("user", 2, 1_000, 2_000), true)
+  })
+})
+
+describe("uutiskirje", () => {
+  it("hyväksyy vain suostumuksen ja kelvollisen osoitteen", () => {
+    assert.equal(hasMarketingConsent(true), true)
+    assert.equal(hasMarketingConsent("on"), true)
+    assert.equal(hasMarketingConsent(false), false)
+    assert.equal(cleanSubscriberEmail("  A@Example.com "), "a@example.com")
+    assert.equal(cleanSubscriberEmail("ei-osoite"), null)
   })
 })
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Fraunces, Outfit } from "next/font/google"
 import { Suspense } from "react"
+import { CookieNotice } from "@/components/cookie-notice"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader, HeaderFallback } from "@/components/site-header"
 import "./globals.css"
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Suspense>
         <div id="sisalto">{children}</div>
         <SiteFooter />
+        <CookieNotice />
       </body>
     </html>
   )

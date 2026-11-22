@@ -33,7 +33,7 @@ const CARDS: Card[] = [
       { text: "Rajattomasti kuitteja", emphasis: true },
       { text: "Suomalainen kirjanpito-Excel (yhteenveto.xlsx) ja ZIP-paketti" },
       { text: "Kaikki 18 kirjanpitotiliä" },
-      { text: "Maksu kätevästi yrityslaskulla (7 pv ilmainen kokeilu ensin)" },
+      { text: "Maksu yrityslaskulla. Kokeilua ei veloiteta." },
     ],
   },
   {
@@ -41,7 +41,7 @@ const CARDS: Card[] = [
     price: "2,95 €",
     period: "/ kk",
     description: "Sopii toiminimelle ja kevytyrittäjälle",
-    highlight: "Vain 0,015 € / kuitti",
+    highlight: "Ei erillistä kappalehintaa",
     badge: null,
     badgeTone: "forest",
     cta: "Aloita 7 pv ilmainen kokeilu",
@@ -59,11 +59,11 @@ const CARDS: Card[] = [
     price: "4,95 €",
     period: "/ kk",
     description: "Sopii säännölliseen kuukausikirjanpitoon",
-    highlight: "Vain 0,010 € / kuitti",
-    badge: "Suosituin",
+    highlight: "Ei erillistä kappalehintaa",
+    badge: null,
     badgeTone: "forest",
     cta: "Aloita 7 pv ilmainen kokeilu",
-    featured: true,
+    featured: false,
     href: "/login",
     features: [
       { text: "500 kuittia / kk" },
@@ -167,6 +167,18 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
             </article>
           )
         })}
+      </div>
+      <div className="mt-8 max-w-3xl text-sm leading-7 text-muted">
+        <p>
+          Hinnat ovat 2,95 €, 4,95 € ja 7,95 € kuukaudessa sekä yrityslisenssin 149 €:n kertamaksu.
+          Kuluttajakaupassa hintaan sisältyy arvonlisävero. Yrityslaskulla vero eritellään laskulle.
+          Kuukausitilaus uusiutuu, kunnes se peruutetaan. Peruutusohje ja 14 päivän kuluttajan
+          peruutusoikeus, siltä osin kuin se soveltuu, ovat{" "}
+          <Link href="/kayttoehdot" className="text-forest underline-offset-4 hover:underline">
+            käyttöehdoissa
+          </Link>
+          .
+        </p>
       </div>
     </section>
   )

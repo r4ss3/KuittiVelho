@@ -27,6 +27,20 @@ function cleanName(value: FormDataEntryValue | null): string | null {
   return name.length > 0 ? name : null
 }
 
+function cleanCode(value: FormDataEntryValue | null): string | null {
+  if (typeof value !== "string") return null
+  const code = value.replace(/\D/g, "")
+  return /^\d{6}$/.test(code) ? code : null
+}
+
+function siteOrigin(): string {
+  try {
+    return appOrigin(configuredSiteUrl())
+  } catch {
+    return "http://localhost:3000"
+  }
+}
+
 function mapAuthError(message: string): string {
   const lower = message.toLowerCase()
   if (
@@ -61,55 +75,115 @@ export async function authenticate(
   const password = cleanPassword(formData.get("password"))
   const fullName = cleanName(formData.get("full_name"))
 
-  if (!email) return { error: "Anna kelvollinen sähköpostiosoite.", notice: null }
-  if (!password) return { error: "Salasanassa on oltava 8–72 merkkiä.", notice: null }
-  if (intent === "signup" && !fullName) return { error: "Anna nimesi.", notice: null }
+  if (!email) return { error: "Anna kelvollinen sähköpostiosoite.", notice: null, pendingEmail: null }
+  if (!password) return { error: "Salasanassa on oltava 8–72 merkkiä.", notice: null, pendingEmail: null }
+  if (intent === "signup" && !fullName) {
+    return { error: "Anna nimesi.", notice: null, pendingEmail: null }
+  }
+  if (intent === "signup" && formData.get("terms") !== "on") {
+    return { error: "Hyväksy käyttöehdot ja tietosuojaseloste.", notice: null, pendingEmail: null }
+  }
 
   const key = await clientKey()
   if (!takeToken(`auth:${key}`, 8, 10 * 60_000)) {
-    return { error: "Liian monta yritystä. Odota hetki ja yritä uudelleen.", notice: null }
+    return { error: "Liian monta yritystä. Odota hetki ja yritä uudelleen.", notice: null, pendingEmail: null }
   }
 
   try {
     const supabase = await createClient()
     if (intent === "signup") {
-      let origin = "http://localhost:3000"
-      try {
-        origin = appOrigin(configuredSiteUrl())
-      } catch {
-        origin = "http://localhost:3000"
-      }
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${origin}/auth/callback`,
+          emailRedirectTo: `${siteOrigin()}/auth/callback`,
           data: { full_name: fullName ?? "" },
         },
       })
       if (error) {
         const lower = error.message.toLowerCase()
         if (lower.includes("already registered") || lower.includes("already been registered")) {
+          return { error: null, notice: null, pendingEmail: email }
+        }
+        if (lower.includes("error sending confirmation email") || lower.includes("error sending magic link")) {
           return {
-            error: null,
-            notice: "Jos osoite on vapaa, lähetimme vahvistuslinkin sähköpostiisi.",
+            error: "Vahvistuskoodin lähetys epäonnistui. Yritä hetken kuluttua.",
+            notice: null,
+            pendingEmail: null,
           }
         }
-        return { error: mapAuthError(error.message), notice: null }
+        return { error: mapAuthError(error.message), notice: null, pendingEmail: null }
       }
-      if (!data.session) {
-        return {
-          error: null,
-          notice: "Jos osoite on vapaa, lähetimme vahvistuslinkin sähköpostiisi.",
-        }
-      }
+      if (!data.session) return { error: null, notice: null, pendingEmail: email }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) return { error: "Sähköposti tai salasana on virheellinen.", notice: null }
+      if (error) return { error: "Sähköposti tai salasana on virheellinen.", notice: null, pendingEmail: null }
     }
   } catch {
-    return { error: "Kirjautuminen ei ole juuri nyt käytettävissä.", notice: null }
+    return { error: "Kirjautuminen ei ole juuri nyt käytettävissä.", notice: null, pendingEmail: null }
   }
 
   redirect("/tyopoyta")
+}
+
+export async function verifySignupCode(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = cleanEmail(formData.get("email"))
+  const token = cleanCode(formData.get("code"))
+  if (!email || !token) {
+    return { error: "Anna sähköpostiin tullut 6-numeroinen koodi.", notice: null, pendingEmail: email }
+  }
+
+  const key = await clientKey()
+  if (!takeToken(`auth-otp:${key}`, 8, 10 * 60_000)) {
+    return {
+      error: "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
+      notice: null,
+      pendingEmail: email,
+    }
+  }
+
+  try {
+    const supabase = await createClient()
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: "signup" })
+    if (error) {
+      return { error: "Koodi ei kelpaa tai se on vanhentunut.", notice: null, pendingEmail: email }
+    }
+  } catch {
+    return { error: "Vahvistus ei ole juuri nyt käytettävissä.", notice: null, pendingEmail: email }
+  }
+
+  redirect("/tyopoyta")
+}
+
+export async function resendSignupCode(emailInput: string): Promise<AuthFormState> {
+  const email = cleanEmail(emailInput)
+  if (!email) return { error: "Anna kelvollinen sähköpostiosoite.", notice: null, pendingEmail: null }
+
+  const key = await clientKey()
+  if (!takeToken(`auth-resend:${key}`, 3, 10 * 60_000)) {
+    return { error: "Liian monta yritystä. Odota hetki ja yritä uudelleen.", notice: null, pendingEmail: email }
+  }
+
+  try {
+    const supabase = await createClient()
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${siteOrigin()}/auth/callback` },
+    })
+    if (error) {
+      const lower = error.message.toLowerCase()
+      if (lower.includes("rate limit") || lower.includes("too many")) {
+        return { error: "Liian monta yritystä. Odota hetki ja yritä uudelleen.", notice: null, pendingEmail: email }
+      }
+      return { error: "Koodin lähetys epäonnistui. Yritä hetken kuluttua.", notice: null, pendingEmail: email }
+    }
+  } catch {
+    return { error: "Koodin lähetys epäonnistui. Yritä hetken kuluttua.", notice: null, pendingEmail: email }
+  }
+
+  return { error: null, notice: "Uusi koodi on lähetetty.", pendingEmail: email }
 }

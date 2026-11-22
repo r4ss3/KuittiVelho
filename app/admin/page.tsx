@@ -201,7 +201,6 @@ function UsersTable({ data }: { data: AdminDashboard }) {
                   <td className="px-4 py-3.5 break-all">{user.email ?? "—"}</td>
                   <td className="px-4 py-3.5">
                     <span className="block break-words">{subscriptionLabel(user.subscription_status, user.is_pro, user.plan)}</span>
-                    <span className="text-xs break-all text-muted">{user.subscription_status}</span>
                   </td>
                   <td className="px-4 py-3.5 tabular-nums whitespace-nowrap">{formatCount(user.receipts_used)}</td>
                   <td className="px-4 py-3.5 font-mono text-xs break-all">

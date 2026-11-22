@@ -33,6 +33,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
   const [formError, setFormError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
@@ -51,8 +52,8 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
     })
     if (!typedBusinessId) nextErrors.businessId = "Anna Y-tunnus."
     setErrors(nextErrors)
-    setFormError(null)
-    if (!typedBusinessId || Object.keys(nextErrors).length > 0) return
+    setFormError(termsAccepted ? null : "Hyväksy käyttöehdot ja tietosuojaseloste.")
+    if (!typedBusinessId || Object.keys(nextErrors).length > 0 || !termsAccepted) return
 
     setPending(true)
     try {
@@ -69,6 +70,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
           einvoiceAddress: billingMethod === "einvoice" ? einvoiceAddress : null,
           operatorCode: billingMethod === "einvoice" ? operatorCode : null,
           reference: reference.trim() ? reference : null,
+          consent: true,
         }),
       })
       const payload = (await response.json().catch(() => null)) as { error?: string } | null
@@ -205,6 +207,26 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
         error={errors.reference}
         onChange={setReference}
       />
+      <label className="flex items-start gap-3 text-sm leading-6">
+        <input
+          type="checkbox"
+          name="consent"
+          checked={termsAccepted}
+          onChange={(event) => setTermsAccepted(event.target.checked)}
+          className="mt-1 accent-forest"
+        />
+        <span>
+          Tilaan yrityslisenssin ja hyväksyn{" "}
+          <Link href="/kayttoehdot" className="text-forest underline-offset-4 hover:underline">
+            käyttöehdot
+          </Link>{" "}
+          ja{" "}
+          <Link href="/tietosuoja" className="text-forest underline-offset-4 hover:underline">
+            tietosuojaselosteen
+          </Link>
+          . Lasku on 149 €. Sitä ei veloiteta 7 päivän kokeilun aikana.
+        </span>
+      </label>
       {formError ? (
         <p role="alert" className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">
           {formError}

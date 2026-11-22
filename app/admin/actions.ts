@@ -60,7 +60,7 @@ export async function activateLicenseUser(
     const admin = createAdminClient()
     if (!(await hasConfirmedEmail(admin, userId))) {
       return {
-        error: "Tilin sähköpostia ei ole vahvistettu. Pyydä käyttäjää avaamaan vahvistuslinkki ensin.",
+        error: "Tilin sähköpostia ei ole vahvistettu. Pyydä käyttäjää syöttämään vahvistuskoodi ensin.",
         ok: false,
       }
     }
@@ -120,7 +120,7 @@ export async function activateLicenseOrder(
     const profileId = matches[0].id
     if (!(await hasConfirmedEmail(admin, profileId, email))) {
       return {
-        error: "Tilin sähköpostia ei ole vahvistettu. Pyydä yhteyshenkilöä avaamaan vahvistuslinkki ensin.",
+        error: "Tilin sähköpostia ei ole vahvistettu. Pyydä yhteyshenkilöä syöttämään vahvistuskoodi ensin.",
         ok: false,
       }
     }

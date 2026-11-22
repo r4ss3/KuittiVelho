@@ -134,7 +134,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const refund = await admin.rpc("refund_receipt_credit", { profile_id: data.user.id })
     if (refund.error) console.error("receipt credit refund failed")
-    console.error("receipt read failed:", error)
+    console.error("receipt read failed")
     if (error instanceof Error && error.message === "CONFIG") {
       return jsonError("CONFIG", 503)
     }

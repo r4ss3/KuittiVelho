@@ -12,7 +12,6 @@ export type AdminUserRow = {
   plan: string
   stripe_customer_id: string | null
   subscription_status: string
-  created_at: string
 }
 
 export type LicenseOrderRow = {
@@ -27,7 +26,6 @@ export type LicenseOrderRow = {
   reference: string | null
   status: "pending" | "invoiced" | "activated"
   created_at: string
-  profile_id: string | null
 }
 
 export type AdminDashboard = {
@@ -65,7 +63,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
     const { data, error } = await admin
       .from("profiles")
       .select(
-        "id, email, full_name, receipts_used, is_pro, plan, stripe_customer_id, subscription_status, created_at",
+        "id, email, full_name, receipts_used, is_pro, plan, stripe_customer_id, subscription_status",
       )
       .order("created_at", { ascending: false })
       .range(from, from + pageSize - 1)
@@ -82,7 +80,6 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
         plan: asText(row.plan) ?? "trial",
         stripe_customer_id: asText(row.stripe_customer_id),
         subscription_status: asText(row.subscription_status) ?? "free",
-        created_at: asText(row.created_at) ?? "",
       })
     }
     if (!data || data.length < pageSize) break
@@ -91,7 +88,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
   const ordersResult = await admin
     .from("license_orders")
     .select(
-      "id, company_name, business_id, contact_name, contact_email, billing_method, einvoice_address, operator_code, reference, status, created_at, profile_id",
+      "id, company_name, business_id, contact_name, contact_email, billing_method, einvoice_address, operator_code, reference, status, created_at",
     )
     .order("created_at", { ascending: false })
     .limit(200)
@@ -120,7 +117,6 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
         reference: asText(row.reference),
         status,
         created_at: asText(row.created_at) ?? "",
-        profile_id: asText(row.profile_id),
       })
     }
   }

@@ -10,8 +10,8 @@ export default function PrivacyPage() {
     <LegalDocument
       eyebrow="Laki"
       title="Tietosuojaseloste"
-      updated="15.11.2026"
-      intro="Tässä selosteessa kerrotaan, miten KuittiVelho käsittelee henkilötietoja EU:n yleisen tietosuoja-asetuksen (GDPR) mukaisesti. Seloste koskee palvelun käyttäjiä."
+      updated="22.11.2026"
+      intro="Tässä selosteessa kerrotaan, miten KuittiVelho käsittelee henkilötietoja EU:n yleisen tietosuoja-asetuksen (GDPR) mukaisesti. Keräämme vain sen, mitä tilin, käyttökiintiön, laskutuksen ja uutiskirjeen hoitaminen edellyttää."
       sections={[
         {
           title: "Rekisterinpitäjä ja yhteystiedot",
@@ -22,29 +22,47 @@ export default function PrivacyPage() {
         {
           title: "Käsiteltävät henkilötiedot",
           paragraphs: [
-            "Käsittelemme tilin luomiseen ja ylläpitoon tarvittavat tiedot: nimen, sähköpostiosoitteen ja kirjautumistavan. Maksullisesta tilauksesta tallennamme paketin, tilauksen tilan ja Stripen asiakastunnuksen. Lisäksi tallennamme kuukauden aikana käsiteltyjen kuittien lukumäärän, jotta käyttökiintiö voidaan laskea.",
-            "Käsittelyn peruste on palvelusopimuksen täyttäminen. Laskutustietoja säilytetään myös kirjanpito- ja verolainsäädännön velvoitteiden täyttämiseksi. Tiliä ja siihen liittyviä laskutustietoja säilytetään niin kauan kuin tili on käytössä ja sen jälkeen niin kauan kuin laki edellyttää. Uutiskirjeen sähköpostiosoitetta käytetään vain uutiskirjeen lähettämiseen, ja sen voi perua tukiosoitteeseen.",
+            "Tilistä tallennamme nimen, sähköpostiosoitteen ja kirjautumistavan (salasana tai Google). Käyttökiintiötä varten tallennamme kuukauden aikana käsiteltyjen kuittien lukumäärän sekä tilin luontiajan. Emme tallenna kuitin kuvaa, PDF:ää, myyjän nimeä tai kuitilta luettuja rivitietoja.",
+            "Maksullisesta kuukausitilauksesta tallennamme paketin, tilauksen tilan ja Stripen asiakastunnuksen. Yrityslisenssin laskupyynnössä voidaan lisäksi antaa valinnaiset laskutustiedot: yrityksen nimi, Y-tunnus, yhteyshenkilön nimi, sähköposti, laskutustapa, verkkolaskuosoite, välittäjätunnus ja viite.",
+            "Uutiskirjeeseen tallennamme vain sähköpostiosoitteen ja sen, onko tilaus peruttu. Uutiskirjeeseen liittyminen edellyttää erillistä suostumusta.",
           ],
         },
         {
-          title: "Kuittien ja laskujen käsittely",
+          title: "Käsittelyn tarkoitus, peruste ja säilytys",
           paragraphs: [
-            "Kun käyttäjä lähettää kuitin tai laskun käsiteltäväksi, tiedosto välitetään salatulla yhteydellä tekoälyanalyysiin. Analyysi poimii ehdotetut kirjanpitokentät. Tiedosto paketoidaan käyttäjän omassa selaimessa ZIP-paketiksi ja Excel-tositeluetteloksi.",
-            "Kuittitiedostoa ei tallenneta pysyvästi KuittiVelhon tietokantaan analyysin jälkeen. Tietokantaan jää käsiteltyjen kuittien lukumäärä, ei kuitin kuvaa, PDF:ää tai siitä luettuja rivitietoja. Käsittelyn tarkoitus on käyttäjän pyytämän palvelun tuottaminen.",
+            "Tiliä, käyttökiintiötä ja maksullista palvelua käsitellään sopimuksen täyttämiseksi. Laskutustietoja säilytetään myös kirjanpito- ja verolainsäädännön velvoitteen perusteella. Uutiskirje perustuu suostumukseen, jonka voi perua milloin tahansa.",
+            "Tiliä ja käyttökiintiötä säilytetään niin kauan kuin tili on käytössä. Kun tili poistetaan, profiili poistuu. Kirjanpitolain edellyttämästä laskusta voidaan säilyttää anonymisoitu rivi ilman yhteyshenkilön nimeä ja sähköpostia niin kauan kuin laki edellyttää. Uutiskirjeosoite poistuu käytöstä heti peruutuksessa, ja rivi voidaan poistaa sen jälkeen.",
+            "Kuittitiedosto käsitellään vain sen pyynnön ajan, jonka käyttäjä itse käynnistää. Tiedostoa ei kirjoiteta tietokantaan eikä tiedostovarastoon. Valmis ZIP ja Excel syntyvät käyttäjän selaimessa.",
           ],
         },
         {
-          title: "Tietojen luovutus ja alihankkijat",
+          id: "evasteet",
+          title: "Evästeet",
           paragraphs: [
-            "Tietoja ei myydä eikä luovuteta markkinointiin ulkopuolisille. Käsittelyssä käytetään näitä alihankkijoita: Supabase säilyttää käyttäjätilin ja käyttökiintiön EU-alueella. Google Gemini API lukee kuitin sisällön hetkellisesti tunnistusta varten. Stripe välittää maksut ja hallitsee tilausta.",
-            "Gemini-tunnistus ja Stripen maksunkäsittely voivat tapahtua EU:n tai ETA-alueen ulkopuolella. Tällaisessa siirrossa noudatetaan GDPR:n suojatoimia, kuten Euroopan komission vakiosopimuslausekkeita, silloin kun siirto sitä edellyttää. Alihankkijat käsittelevät tietoja vain KuittiVelhon lukuun ja ohjeiden mukaan.",
+            "Välttämättömät evästeet ovat kirjautumisen ja istunnon evästeitä. Niitä tarvitaan, jotta käyttäjä pysyy kirjautuneena ja jotta palvelu tunnistaa oman käyttökiintiön. Näitä evästeitä ei käytetä mainontaan.",
+            "Valinnaisia analytiikka- tai markkinointievästeitä ei ole käytössä. Evästepalkin valinnat Hyväksy välttämättömät ja Hyväksy kaikki tallennetaan selaimen localStorage-avaimeen kuittivelho-cookie-choice. Valinnaista analytiikkaa ei kytketä, ellei siitä kerrota tässä selosteessa ja ellei käyttäjä ole valinnut Hyväksy kaikki.",
+            "Google-kirjautuminen ja Stripen kassa ovat erillisiä palveluita. Niiden omat evästeet syntyvät vasta, kun käyttäjä siirtyy kyseiseen palveluun.",
+          ],
+        },
+        {
+          title: "Käsittelijät",
+          paragraphs: [
+            "Tietoja ei myydä eikä luovuteta markkinointirekistereihin. Käsittelijöitä ovat: Supabase (käyttäjätili ja käyttökiintiö, EU-alue), Google Gemini API (kuitin hetkellinen luku tunnistusta varten), Stripe (maksut ja kuukausitilaus) ja Vercel (palvelun verkkoisännöinti ja sivun välitys).",
+            "Gemini-tunnistus, Stripen maksunkäsittely ja isännöinnin reititys voivat sisältää siirron EU:n tai ETA-alueen ulkopuolelle. Siirrossa noudatetaan GDPR:n suojatoimia, kuten Euroopan komission vakiosopimuslausekkeita, silloin kun siirto sitä edellyttää. Käsittelijät toimivat KuittiVelhon lukuun.",
+          ],
+        },
+        {
+          title: "Tekoäly",
+          paragraphs: [
+            "Kuitin lukeminen tuottaa ehdotuksen kirjanpitokentistä. Ehdotus ei ole automaattinen päätös, jolla olisi oikeusvaikutuksia. Käyttäjä tarkistaa jokaisen rivin ennen aineiston toimittamista kirjanpitoon tai viranomaiselle.",
           ],
         },
         {
           title: "Rekisteröidyn oikeudet",
           paragraphs: [
-            "Käyttäjällä on oikeus tarkastaa itseään koskevat tiedot, vaatia virheellisen tiedon oikaisua ja pyytää tietojen poistamista. Käyttäjä voi myös rajoittaa käsittelyä, vastustaa sitä tai pyytää tietojen siirtoa koneluettavassa muodossa, kun oikeus näihin toimiin soveltuu.",
-            "Pyyntö lähetetään osoitteeseen tuki@kuittivelho.fi. Vastaamme kuukauden kuluessa. Jos käyttäjä katsoo, ettei henkilötietojen käsittely ole lainmukaista, hänellä on oikeus tehdä valitus Tietosuojavaltuutetun toimistoon.",
+            "Käyttäjällä on oikeus tarkastaa itseään koskevat tiedot, vaatia virheellisen tiedon oikaisua, poistaa tiedot, rajoittaa käsittelyä, vastustaa käsittelyä ja saada tiedot siirretyksi, kun oikeus näihin toimiin soveltuu. Suostumuksen voi perua.",
+            "Tilin ja siihen liittyvät henkilötiedot voi poistaa itse työpöydän kohdasta Poista tilini ja kaikki tietoni. Uutiskirjeen voi perua sivulla Peru uutiskirje (/uutiskirje/peru) tai viestillä osoitteeseen tuki@kuittivelho.fi.",
+            "Muut pyynnöt lähetetään osoitteeseen tuki@kuittivelho.fi. Vastaamme kuukauden kuluessa. Jos käyttäjä katsoo, ettei käsittely ole lainmukaista, hänellä on oikeus tehdä valitus Tietosuojavaltuutetun toimistoon.",
           ],
         },
       ]}

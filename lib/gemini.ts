@@ -105,7 +105,7 @@ export async function readReceipt(bytes: Uint8Array, mimeType: string): Promise<
     } catch (error) {
       lastError = error
       if (!shouldUseFallback(error)) throw error
-      console.error("receipt read failed:", error)
+      console.error("receipt read failed")
     }
   }
 

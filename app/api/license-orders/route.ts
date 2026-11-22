@@ -4,6 +4,12 @@ import { parseLicenseOrder } from "@/lib/license-order"
 import { takeToken } from "@/lib/rate-limit"
 import { createAdminClient } from "@/lib/supabase/admin"
 
+function hasOrderConsent(body: unknown): boolean {
+  if (!body || typeof body !== "object") return false
+  const consent = (body as { consent?: unknown }).consent
+  return consent === true || consent === "on" || consent === "true"
+}
+
 function clientKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
   return forwarded || request.headers.get("x-real-ip") || "local"
@@ -29,7 +35,7 @@ export async function POST(request: Request) {
   }
 
   const order = parseLicenseOrder(body)
-  if (!order) return jsonError("BAD_REQUEST", 400)
+  if (!order || !hasOrderConsent(body)) return jsonError("BAD_REQUEST", 400)
 
   try {
     const admin = createAdminClient()
@@ -44,14 +50,12 @@ export async function POST(request: Request) {
       reference: order.reference,
     })
     if (error) {
-      console.error("license order insert failed", error.code)
       if (error.code === "PGRST204" || error.code === "PGRST205" || error.code === "42703") {
         return jsonError("SCHEMA", 503)
       }
       return jsonError("UPSTREAM", 502)
     }
   } catch {
-    console.error("license order insert failed")
     return jsonError("CONFIG", 503)
   }
 

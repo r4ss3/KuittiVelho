@@ -17,7 +17,7 @@ const QUESTIONS = [
   {
     question: "Tallennetaanko kuittejani KuittiVelhon palvelimelle?",
     answer:
-      "Ei. Kuitit käsitellään vain hetkellisesti tunnistusta varten ja paketoidaan suoraan omassa selaimessasi, joten tiedostosi pysyvät täysin omissa käsissäsi.",
+      "Kuitin kuvaa tai PDF:ää ei tallenneta tietokantaan. Tiedosto lähetetään hetkeksi tunnistukseen ja hävitetään pyynnön päätyttyä. Valmis ZIP ja Excel syntyvät omassa selaimessasi.",
   },
   {
     question: "Kenelle KuittiVelho sopii?",
@@ -50,6 +50,12 @@ export function FaqAccordion() {
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(open ? null : index)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && open) {
+                    event.preventDefault()
+                    setOpenIndex(null)
+                  }
+                }}
                 className="flex w-full items-center justify-between gap-6 py-5 text-left font-serif text-xl tracking-tight sm:text-2xl"
               >
                 {item.question}

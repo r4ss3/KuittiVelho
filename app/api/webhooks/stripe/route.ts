@@ -95,7 +95,7 @@ export async function POST(request: Request) {
 
     return jsonOk({ received: true })
   } catch {
-    console.error("stripe webhook handling failed", event.id, event.type)
+    console.error("stripe webhook handling failed")
     return jsonError("webhook failed", 500)
   }
 }

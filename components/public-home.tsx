@@ -33,8 +33,8 @@ const STEPS = [
   },
   {
     icon: ScanText,
-    title: "Tekoäly lukee ja tarkistaa",
-    text: "Poimii päivämäärän, myyjän, loppusumman ja ALV-osuuden sekä varoittaa puuttuvista tiedoista.",
+    title: "Tekoäly lukee ja ehdottaa",
+    text: "Poimii ehdotuksen päivämäärästä, myyjästä, loppusummasta ja ALV-osuudesta sekä merkitsee puuttuvat tiedot.",
   },
   {
     icon: FileArchive,
@@ -52,7 +52,7 @@ const BENEFITS = [
   {
     icon: BadgeCheck,
     title: "Kirjanpitäjä kiittää",
-    text: "Kun tositteet on numeroitu, nimetty ja ALV-eritelty valmiiksi, aineiston käsittely sujuu virheettä.",
+    text: "Kun tositteet on numeroitu ja nimetty, kirjanpitäjä saa tarkistettavan aineiston yhdessä paketissa.",
   },
   {
     icon: PiggyBank,
@@ -74,9 +74,9 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
               Sähköiset ja paperiset kuitit kirjanpitoon sekunneissa.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">
-              Pudota PDF-laskut tai puhelimella kuvatut paperikuitit selaimeen. Tekoäly tarkistaa
-              ALV-erittelyn, nimeää tositteet ja kokoaa valmiin ZIP-paketin ilman raskaita
-              mobiilisovelluksia.
+              Pudota PDF-laskut tai puhelimella kuvatut paperikuitit selaimeen. Tekoäly ehdottaa
+              ALV-erittelyä, nimeää tositteet ja kokoaa ZIP-paketin. Tarkista luvut ennen kirjanpitoon
+              vientiä.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link

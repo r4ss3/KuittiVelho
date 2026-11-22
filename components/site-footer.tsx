@@ -17,7 +17,7 @@ const COLUMNS = [
   {
     title: "Kirjanpitäjille & Yrittäjille",
     links: [
-      { href: "/#ominaisuudet", label: "Kirjanpitolain vaatimukset" },
+      { href: "/kayttoehdot", label: "Tarkastusvastuu" },
       { href: "/login", label: "Aloita 7 pv kokeilu" },
     ],
   },
@@ -32,12 +32,37 @@ const COLUMNS = [
 
 export function SiteFooter() {
   const [email, setEmail] = useState("")
+  const [consent, setConsent] = useState(false)
   const [done, setDone] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
-  function subscribe(event: FormEvent<HTMLFormElement>) {
+  async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!email.includes("@")) return
-    setDone(true)
+    if (pending) return
+    if (!consent) {
+      setError("Hyväksy tietosuojaseloste, jos haluat uutiskirjeen.")
+      return
+    }
+    setPending(true)
+    setError(null)
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, consent: true }),
+      })
+      if (!response.ok) {
+        setError("Uutiskirjettä ei juuri nyt voitu tallentaa. Yritä hetken kuluttua.")
+        return
+      }
+      setDone(true)
+    } catch {
+      setError("Uutiskirjettä ei juuri nyt voitu tallentaa. Yritä hetken kuluttua.")
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -51,8 +76,7 @@ export function SiteFooter() {
             KuittiVelho
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-7 text-paper/75">
-            Tekoälypohjainen kuittien nimeäjä ja kirjanpitolain mukainen tositeluettelo suomalaisille
-            yrittäjille.
+            Tekoäly ehdottaa kuiteille kirjanpitokentät. Tarkista luvut ennen kirjanpitoon vientiä.
           </p>
           <ul className="mt-5 grid gap-1.5 text-sm text-paper/85">
             <li>
@@ -65,11 +89,11 @@ export function SiteFooter() {
           <ul className="mt-5 grid gap-2 text-sm text-paper/85">
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-              Mukautettu suomalaiseen kirjanpitolakiin
+              Kentät suomalaista kirjanpitoa varten
             </li>
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
-              GDPR-yhteensopiva EU-tietoturva
+              Tilitiedot EU-alueella, kuitteja ei säilytetä
             </li>
           </ul>
 
@@ -83,29 +107,61 @@ export function SiteFooter() {
             </p>
             {done ? (
               <p role="status" className="mt-4 text-sm leading-6 text-gold">
-                Kiitos. Osoite {email} on vastaanotettu uutiskirjeeseen.
+                Kiitos. Osoite on lisätty uutiskirjeeseen. Tilauksen voi perua sivulla{" "}
+                <Link href="/uutiskirje/peru" className="underline underline-offset-4">
+                  Peru uutiskirje
+                </Link>
+                .
               </p>
             ) : (
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <label htmlFor="newsletter-email" className="sr-only">
-                  Sähköpostiosoite
+              <div className="mt-4 grid gap-3">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <label htmlFor="newsletter-email" className="sr-only">
+                    Sähköpostiosoite
+                  </label>
+                  <input
+                    id="newsletter-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="sähköposti@yritys.fi"
+                    className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-sm text-ink outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pending}
+                    className="h-11 rounded-full bg-gold px-5 text-sm font-semibold text-forest hover:bg-[#d4b56e] disabled:opacity-60"
+                  >
+                    {pending ? "Lähetetään…" : "Lähetä"}
+                  </button>
+                </div>
+                <label className="flex items-start gap-2 text-sm leading-6 text-paper/85">
+                  <input
+                    type="checkbox"
+                    name="consent"
+                    checked={consent}
+                    onChange={(event) => setConsent(event.target.checked)}
+                    className="mt-1 accent-gold"
+                  />
+                  <span>
+                    Saan uutiskirjeen ja hyväksyn{" "}
+                    <Link href="/tietosuoja" className="underline underline-offset-4">
+                      tietosuojaselosteen
+                    </Link>
+                    . Tilauksen voi perua{" "}
+                    <Link href="/uutiskirje/peru" className="underline underline-offset-4">
+                      täällä
+                    </Link>
+                    .
+                  </span>
                 </label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="sähköposti@yritys.fi"
-                  className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-sm text-ink outline-none"
-                />
-                <button
-                  type="submit"
-                  className="h-11 rounded-full bg-gold px-5 text-sm font-semibold text-forest hover:bg-[#d4b56e]"
-                >
-                  Lähetä
-                </button>
+                {error ? (
+                  <p role="alert" className="text-sm text-gold">
+                    {error}
+                  </p>
+                ) : null}
               </div>
             )}
           </form>
@@ -129,7 +185,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-paper/60">
+        <p className="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-paper/85">
           © 2026 KuittiVelho. Kaikki oikeudet pidätetään.
         </p>
       </div>

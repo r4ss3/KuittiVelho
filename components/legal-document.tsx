@@ -9,7 +9,7 @@ export function LegalDocument({
   title: string
   updated: string
   intro: string
-  sections: { title: string; paragraphs: string[] }[]
+  sections: { id?: string; title: string; paragraphs: string[] }[]
 }) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-14 sm:py-16">
@@ -19,7 +19,7 @@ export function LegalDocument({
       <p className="mt-6 text-base leading-8">{intro}</p>
       <div className="mt-10 grid gap-9">
         {sections.map((section, index) => (
-          <section key={section.title}>
+          <section key={section.title} id={section.id}>
             <h2 className="font-serif text-2xl tracking-tight">
               {index + 1}. {section.title}
             </h2>
