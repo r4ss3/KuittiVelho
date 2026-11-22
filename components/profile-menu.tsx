@@ -81,6 +81,14 @@ export function ProfileMenu({
           >
             Työpöytä (Käsittele kuitit)
           </Link>
+          <Link
+            role="menuitem"
+            href="/profiili"
+            onClick={close}
+            className="block px-4 py-3 text-sm hover:bg-paper"
+          >
+            Profiili & Asetukset
+          </Link>
           <div className="border-t border-line" />
           <form action="/auth/logout" method="post">
             <button

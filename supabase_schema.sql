@@ -6,6 +6,8 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text,
   full_name text,
+  company_name text,
+  business_id text,
   receipts_used integer not null default 0,
   is_pro boolean not null default false,
   plan text not null default 'trial',
@@ -20,6 +22,8 @@ create table if not exists public.profiles (
 
 alter table public.profiles add column if not exists email text;
 alter table public.profiles add column if not exists full_name text;
+alter table public.profiles add column if not exists company_name text;
+alter table public.profiles add column if not exists business_id text;
 alter table public.profiles add column if not exists receipts_used integer not null default 0;
 alter table public.profiles add column if not exists is_pro boolean not null default false;
 alter table public.profiles add column if not exists plan text not null default 'trial';
@@ -30,6 +34,13 @@ alter table public.profiles add column if not exists created_at timestamptz not 
 alter table public.profiles drop constraint if exists profiles_plan_known;
 alter table public.profiles
   add constraint profiles_plan_known check (plan in ('trial', 'pienyrittaja', 'yrittaja', 'pro'));
+
+alter table public.profiles drop constraint if exists profiles_company_name_len;
+alter table public.profiles
+  add constraint profiles_company_name_len check (company_name is null or char_length(company_name) between 1 and 160);
+alter table public.profiles drop constraint if exists profiles_business_id_format;
+alter table public.profiles
+  add constraint profiles_business_id_format check (business_id is null or business_id ~ '^[0-9]{7}-[0-9]$');
 
 update public.profiles
 set plan = 'pro'
@@ -410,6 +421,8 @@ grant select (
   id,
   email,
   full_name,
+  company_name,
+  business_id,
   receipts_used,
   is_pro,
   plan,

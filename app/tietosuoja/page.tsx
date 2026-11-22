@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         {
           title: "Käsiteltävät henkilötiedot",
           paragraphs: [
-            "Tilistä tallennamme nimen, sähköpostiosoitteen ja kirjautumistavan (salasana tai Google). Käyttökiintiötä varten tallennamme kuukauden aikana käsiteltyjen kuittien lukumäärän sekä tilin luontiajan. Emme tallenna kuitin kuvaa, PDF:ää, myyjän nimeä tai kuitilta luettuja rivitietoja.",
+            "Tilistä tallennamme nimen, sähköpostiosoitteen ja kirjautumistavan (salasana tai Google). Profiiliin voi lisäksi tallentaa valinnaisen yrityksen nimen ja Y-tunnuksen. Käyttökiintiötä varten tallennamme kuukauden aikana käsiteltyjen kuittien lukumäärän sekä tilin luontiajan. Emme tallenna kuitin kuvaa, PDF:ää, myyjän nimeä tai kuitilta luettuja rivitietoja.",
             "Maksullisesta kuukausitilauksesta tallennamme paketin, tilauksen tilan ja Stripen asiakastunnuksen. Yrityslisenssin laskupyynnössä voidaan lisäksi antaa valinnaiset laskutustiedot: yrityksen nimi, Y-tunnus, yhteyshenkilön nimi, sähköposti, laskutustapa, verkkolaskuosoite, välittäjätunnus ja viite.",
             "Uutiskirjeeseen tallennamme vain sähköpostiosoitteen ja sen, onko tilaus peruttu. Uutiskirjeeseen liittyminen edellyttää erillistä suostumusta.",
           ],
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
           title: "Rekisteröidyn oikeudet",
           paragraphs: [
             "Käyttäjällä on oikeus tarkastaa itseään koskevat tiedot, vaatia virheellisen tiedon oikaisua, poistaa tiedot, rajoittaa käsittelyä, vastustaa käsittelyä ja saada tiedot siirretyksi, kun oikeus näihin toimiin soveltuu. Suostumuksen voi perua.",
-            "Tilin ja siihen liittyvät henkilötiedot voi poistaa itse työpöydän kohdasta Poista tilini ja kaikki tietoni. Uutiskirjeen voi perua sivulla Peru uutiskirje (/uutiskirje/peru) tai viestillä osoitteeseen kuittivelho@gmail.com.",
+            "Tilin ja siihen liittyvät henkilötiedot voi poistaa itse profiilin kohdasta Poista tili ja kaikki tiedot (/profiili). Uutiskirjeen voi perua sivulla Peru uutiskirje (/uutiskirje/peru) tai viestillä osoitteeseen kuittivelho@gmail.com.",
             "Muut pyynnöt lähetetään osoitteeseen kuittivelho@gmail.com. Vastaamme kuukauden kuluessa. Jos käyttäjä katsoo, ettei käsittely ole lainmukaista, hänellä on oikeus tehdä valitus Tietosuojavaltuutetun toimistoon.",
           ],
         },

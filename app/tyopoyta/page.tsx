@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { connection } from "next/server"
-import { DeleteAccountButton } from "@/components/delete-account-button"
 import { ReceiptWorkspace } from "@/components/receipt-workspace"
 import { getOwnProfile, getSessionUser } from "@/lib/session"
 
@@ -58,7 +57,6 @@ async function DeskSession({
         createdAt={profile.created_at}
         checkout={checkout}
       />
-      <DeleteAccountButton />
     </main>
   )
 }

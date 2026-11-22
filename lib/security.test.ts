@@ -28,6 +28,7 @@ import { fittedPhotoSize, isRetryableReceiptFailure, shouldResizePhoto } from ".
 import { isSupabaseConfigured } from "./supabase/env"
 import { normalizeBusinessId, parseLicenseOrder } from "./license-order"
 import { cleanSubscriberEmail, hasMarketingConsent } from "./newsletter"
+import { mapAccountUpdateError, parseNewEmail, parsePasswordChange, parseProfileDetails } from "./profile-details"
 import { describeAccess, planFromPriceId, stripePriceId, trialDaysRemaining } from "./plans"
 
 describe("ylläpitäjän tunnistus", () => {
@@ -541,6 +542,62 @@ describe("uutiskirje", () => {
     assert.equal(hasMarketingConsent(false), false)
     assert.equal(cleanSubscriberEmail("  A@Example.com "), "a@example.com")
     assert.equal(cleanSubscriberEmail("ei-osoite"), null)
+  })
+})
+
+describe("profiilin tiedot", () => {
+  it("tallentaa nimen ja normalisoi valinnaisen Y-tunnuksen", () => {
+    const parsed = parseProfileDetails({
+      fullName: "  Aino Aalto ",
+      companyName: "  Esimerkki Oy ",
+      businessId: " 1572860-0 ",
+      is_pro: true,
+      plan: "pro",
+    })
+    assert.equal(parsed.ok, true)
+    if (!parsed.ok) return
+    assert.deepEqual(parsed.value, {
+      fullName: "Aino Aalto",
+      companyName: "Esimerkki Oy",
+      businessId: "1572860-0",
+    })
+    assert.equal("is_pro" in parsed.value, false)
+  })
+
+  it("sallii tyhjän yrityksen ja hylkää väärän Y-tunnuksen", () => {
+    const empty = parseProfileDetails({ fullName: "Aino Aalto", companyName: "  ", businessId: "" })
+    assert.equal(empty.ok, true)
+    if (empty.ok) {
+      assert.equal(empty.value.companyName, null)
+      assert.equal(empty.value.businessId, null)
+    }
+    const bad = parseProfileDetails({ fullName: "A", companyName: "X", businessId: "2135123-5" })
+    assert.equal(bad.ok, false)
+    if (!bad.ok) {
+      assert.equal(bad.fields.fullName, "Anna koko nimi.")
+      assert.equal(bad.fields.companyName, "Anna yrityksen nimi tai jätä kenttä tyhjäksi.")
+      assert.equal(bad.fields.businessId, undefined)
+    }
+    const format = parseProfileDetails({ fullName: "Aino Aalto", companyName: "", businessId: "12345678" })
+    assert.equal(format.ok, false)
+    if (!format.ok) assert.equal(format.fields.businessId, "Anna Y-tunnus muodossa 1234567-8.")
+  })
+
+  it("vaatii uuden osoitteen ja vähintään 8 merkin salasanan", () => {
+    assert.deepEqual(parseNewEmail("  Uusi@Example.com ", "vanha@example.com"), {
+      ok: true,
+      email: "uusi@example.com",
+    })
+    assert.equal(parseNewEmail("vanha@example.com", "Vanha@Example.com").ok, false)
+    const mismatch = parsePasswordChange("salaisuus1", "salaisuus2")
+    assert.equal(mismatch.ok, false)
+    if (!mismatch.ok) assert.equal(mismatch.error.includes("salaisuus"), false)
+    const short = parsePasswordChange("lyhyt", "lyhyt")
+    assert.equal(short.ok, false)
+    const ok = parsePasswordChange("salaisuus1", "salaisuus1")
+    assert.equal(ok.ok, true)
+    assert.equal(mapAccountUpdateError("A user with this email address has already been registered", "email"), "Sähköpostiosoite on jo käytössä.")
+    assert.equal(mapAccountUpdateError("reauthentication needed", "password"), "Kirjaudu uudelleen ja yritä sitten uudestaan.")
   })
 })
 
