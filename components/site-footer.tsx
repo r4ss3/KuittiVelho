@@ -80,11 +80,10 @@ export function SiteFooter() {
           </p>
           <ul className="mt-5 grid gap-1.5 text-sm text-paper/85">
             <li>
-              <a href="mailto:tuki@kuittivelho.fi" className="underline-offset-4 hover:text-white hover:underline">
-                tuki@kuittivelho.fi
+              <a href="mailto:kuittivelho@gmail.com" className="underline-offset-4 hover:text-white hover:underline">
+                kuittivelho@gmail.com
               </a>
             </li>
-            <li>Y-tunnus: 0000000-0</li>
           </ul>
           <ul className="mt-5 grid gap-2 text-sm text-paper/85">
             <li className="flex items-start gap-2">

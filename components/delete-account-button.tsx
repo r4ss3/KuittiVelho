@@ -62,7 +62,7 @@ export function DeleteAccountButton() {
         setError(
           response.status === 429
             ? "Liian monta yritystä. Odota hetki ja yritä uudelleen."
-            : "Tilin poisto ei onnistunut. Yritä hetken kuluttua tai kirjoita osoitteeseen tuki@kuittivelho.fi.",
+            : "Tilin poisto ei onnistunut. Yritä hetken kuluttua tai kirjoita osoitteeseen kuittivelho@gmail.com.",
         )
         return
       }

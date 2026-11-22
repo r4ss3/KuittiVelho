@@ -18,7 +18,7 @@ export default function TermsPage() {
           paragraphs: [
             "KuittiVelho on selaimessa toimiva palvelu, jolla suomalainen yrittäjä tai kirjanpitäjä valmistelee kuiteista ja laskuista ZIP-paketin ja Excel-tositeluettelon (yhteenveto.xlsx). Palvelu on tarkoitettu kirjanpitoaineiston valmisteluun, ei virallisen kirjanpidon laatimiseen.",
             "Palvelu on tarkoitettu yrityksille, elinkeinonharjoittajille ja vähintään 18-vuotiaille käyttäjille. Alaikäinen saa käyttää palvelua vain huoltajan tai yrityksen valtuutuksella. Käyttäjä vastaa siitä, että hänellä on oikeus käsitellä palveluun lataamiaan kuitteja.",
-            "Palvelun tuottaa KuittiVelho (Y-tunnus 0000000-0). Yhteydenotot: tuki@kuittivelho.fi. Ehtoja voidaan päivittää. Olennaisesta muutoksesta kerrotaan palvelussa tai sähköpostilla ennen kuin muutos tulee voimaan.",
+            "Palvelun tuottaa KuittiVelho. Yhteydenotot: kuittivelho@gmail.com. Ehtoja voidaan päivittää. Olennaisesta muutoksesta kerrotaan palvelussa tai sähköpostilla ennen kuin muutos tulee voimaan.",
           ],
         },
         {
@@ -40,8 +40,8 @@ export default function TermsPage() {
           title: "Palautukset, peruutukset ja irtisanominen",
           paragraphs: [
             "Kuluttajalla on lähtökohtaisesti 14 päivän peruutusoikeus etämyynnissä. Oikeus voi päättyä digitaalisessa palvelussa, jos kuluttaja on ennen ostoa nimenomaisesti pyytänyt palvelun aloittamista heti ja hyväksynyt, että peruutusoikeus lakkaa, kun palvelun toimittaminen on alkanut. Kokeilujakso ei velvoita ostamaan.",
-            "Kuukausitilauksen voi irtisanoa kirjoittamalla osoitteeseen tuki@kuittivelho.fi tai Stripen asiakasportaalin kautta, jos portaalilinkki on toimitettu. Irtisanominen lopettaa uusiutumisen kuluvan laskutuskauden lopussa. Jo maksettua kautta ei palauteta, ellei pakottava kuluttajansuoja sitä edellytä.",
-            "Yrityslisenssin laskupyynnön voi perua ennen laskun lähettämistä viestillä osoitteeseen tuki@kuittivelho.fi. Laskun maksamisen ja lisenssin aktivoinnin jälkeen kyseessä on yritykselle toimitettu kertapalvelu. Sitä ei palauteta, ellei pakottava laki sitä edellytä. Maksun viivästyessä käyttöoikeus voidaan keskeyttää, kunnes maksu on kunnossa.",
+            "Kuukausitilauksen voi irtisanoa kirjoittamalla osoitteeseen kuittivelho@gmail.com tai Stripen asiakasportaalin kautta, jos portaalilinkki on toimitettu. Irtisanominen lopettaa uusiutumisen kuluvan laskutuskauden lopussa. Jo maksettua kautta ei palauteta, ellei pakottava kuluttajansuoja sitä edellytä.",
+            "Yrityslisenssin laskupyynnön voi perua ennen laskun lähettämistä viestillä osoitteeseen kuittivelho@gmail.com. Laskun maksamisen ja lisenssin aktivoinnin jälkeen kyseessä on yritykselle toimitettu kertapalvelu. Sitä ei palauteta, ellei pakottava laki sitä edellytä. Maksun viivästyessä käyttöoikeus voidaan keskeyttää, kunnes maksu on kunnossa.",
           ],
         },
         {
@@ -61,7 +61,7 @@ export default function TermsPage() {
         {
           title: "Sovellettava laki",
           paragraphs: [
-            "Näihin ehtoihin sovelletaan Suomen lakia. Erimielisyys pyritään ensin ratkaisemaan neuvottelemalla osoitteessa tuki@kuittivelho.fi. Kuluttaja-asiakas voi saattaa riidan Kuluttajariitalautakunnan käsiteltäväksi. Yrityskäyttäjän osalta toimivaltainen tuomioistuin on vastaajan kotipaikan käräjäoikeus Suomessa.",
+            "Näihin ehtoihin sovelletaan Suomen lakia. Erimielisyys pyritään ensin ratkaisemaan neuvottelemalla osoitteessa kuittivelho@gmail.com. Kuluttaja-asiakas voi saattaa riidan Kuluttajariitalautakunnan käsiteltäväksi. Yrityskäyttäjän osalta toimivaltainen tuomioistuin on vastaajan kotipaikan käräjäoikeus Suomessa.",
           ],
         },
       ]}

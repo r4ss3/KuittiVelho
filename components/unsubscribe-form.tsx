@@ -21,7 +21,7 @@ export function UnsubscribeForm() {
         body: JSON.stringify({ email }),
       })
       if (!response.ok) {
-        setError("Peruutus ei juuri nyt onnistunut. Yritä hetken kuluttua tai kirjoita tuki@kuittivelho.fi.")
+        setError("Peruutus ei juuri nyt onnistunut. Yritä hetken kuluttua tai kirjoita kuittivelho@gmail.com.")
         return
       }
       setDone(true)

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         {
           title: "Rekisterinpitäjä ja yhteystiedot",
           paragraphs: [
-            "Rekisterinpitäjä on KuittiVelho, Y-tunnus 0000000-0. Tietosuojaa ja rekisteröidyn pyyntöjä koskevat viestit lähetetään osoitteeseen tuki@kuittivelho.fi. Sama osoite on palvelun tukikanava.",
+            "Rekisterinpitäjä on KuittiVelho. Tietosuojaa ja rekisteröidyn pyyntöjä koskevat viestit lähetetään osoitteeseen kuittivelho@gmail.com. Sama osoite on palvelun tukikanava.",
           ],
         },
         {
@@ -61,8 +61,8 @@ export default function PrivacyPage() {
           title: "Rekisteröidyn oikeudet",
           paragraphs: [
             "Käyttäjällä on oikeus tarkastaa itseään koskevat tiedot, vaatia virheellisen tiedon oikaisua, poistaa tiedot, rajoittaa käsittelyä, vastustaa käsittelyä ja saada tiedot siirretyksi, kun oikeus näihin toimiin soveltuu. Suostumuksen voi perua.",
-            "Tilin ja siihen liittyvät henkilötiedot voi poistaa itse työpöydän kohdasta Poista tilini ja kaikki tietoni. Uutiskirjeen voi perua sivulla Peru uutiskirje (/uutiskirje/peru) tai viestillä osoitteeseen tuki@kuittivelho.fi.",
-            "Muut pyynnöt lähetetään osoitteeseen tuki@kuittivelho.fi. Vastaamme kuukauden kuluessa. Jos käyttäjä katsoo, ettei käsittely ole lainmukaista, hänellä on oikeus tehdä valitus Tietosuojavaltuutetun toimistoon.",
+            "Tilin ja siihen liittyvät henkilötiedot voi poistaa itse työpöydän kohdasta Poista tilini ja kaikki tietoni. Uutiskirjeen voi perua sivulla Peru uutiskirje (/uutiskirje/peru) tai viestillä osoitteeseen kuittivelho@gmail.com.",
+            "Muut pyynnöt lähetetään osoitteeseen kuittivelho@gmail.com. Vastaamme kuukauden kuluessa. Jos käyttäjä katsoo, ettei käsittely ole lainmukaista, hänellä on oikeus tehdä valitus Tietosuojavaltuutetun toimistoon.",
           ],
         },
       ]}
