@@ -38,7 +38,7 @@ export default function LoginPage({
         <ul className="mt-6 grid gap-3 text-sm leading-6 text-paper/90">
           <li className="flex gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Google- ja Microsoft-kirjautuminen pyytää vain sähköpostin ja profiilin.
+            Google-kirjautuminen pyytää vain sähköpostin ja profiilin.
           </li>
           <li className="flex gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

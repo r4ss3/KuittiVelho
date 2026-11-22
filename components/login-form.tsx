@@ -7,8 +7,6 @@ import { initialAuthState } from "@/app/login/auth-state"
 import { authenticate } from "@/app/login/actions"
 import { createClient } from "@/lib/supabase/client"
 
-type Provider = "google" | "azure"
-
 function oauthCallbackUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_URL
   if (configured) {
@@ -27,29 +25,26 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
   const [oauthMessage, setOauthMessage] = useState<string | null>(
     oauthError ? "Kirjautuminen keskeytyi. Yritä uudelleen." : null,
   )
-  const [oauthPending, setOauthPending] = useState<Provider | null>(null)
+  const [oauthPending, setOauthPending] = useState(false)
 
-  async function startOAuth(provider: Provider) {
+  async function startGoogle() {
     setOauthMessage(null)
-    setOauthPending(provider)
+    setOauthPending(true)
     try {
       const supabase = createClient()
       const { error } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: {
           redirectTo: oauthCallbackUrl(),
           scopes: "email profile",
-          queryParams:
-            provider === "google"
-              ? { access_type: "online", prompt: "select_account" }
-              : { prompt: "select_account" },
+          queryParams: { access_type: "online", prompt: "select_account" },
         },
       })
       if (error) setOauthMessage("Kirjautuminen ei käynnistynyt. Tarkista palvelimen asetukset.")
     } catch {
       setOauthMessage("Kirjautuminen ei ole juuri nyt käytettävissä.")
     } finally {
-      setOauthPending(null)
+      setOauthPending(false)
     }
   }
 
@@ -63,25 +58,14 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
       <div className="mt-6 grid gap-3">
         <button
           type="button"
-          onClick={() => startOAuth("google")}
-          disabled={pending || oauthPending !== null}
+          onClick={() => void startGoogle()}
+          disabled={pending || oauthPending}
           className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white font-medium hover:bg-paper disabled:opacity-60"
         >
           <span className="flex size-6 items-center justify-center rounded-full bg-paper text-sm font-semibold">
             G
           </span>
-          {oauthPending === "google" ? "Siirrytään Googleen…" : "Jatka Google-tilillä"}
-        </button>
-        <button
-          type="button"
-          onClick={() => startOAuth("azure")}
-          disabled={pending || oauthPending !== null}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white font-medium hover:bg-paper disabled:opacity-60"
-        >
-          <span className="flex size-6 items-center justify-center rounded-full bg-paper text-sm font-semibold">
-            M
-          </span>
-          {oauthPending === "azure" ? "Siirrytään Microsoftiin…" : "Jatka Microsoft-tilillä"}
+          {oauthPending ? "Siirrytään Googleen…" : "Jatka Google-tilillä"}
         </button>
       </div>
 
@@ -157,7 +141,7 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
 
         <button
           type="submit"
-          disabled={pending || oauthPending !== null}
+          disabled={pending || oauthPending}
           className="h-12 rounded-xl bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
         >
           {pending ? "Odota…" : mode === "signup" ? "Luo tili" : "Kirjaudu sisään"}

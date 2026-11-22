@@ -23,7 +23,7 @@ export default function TermsPage() {
         {
           title: "Rekisteröityminen ja 7 päivän maksuton kokeilujakso",
           paragraphs: [
-            "Tili luodaan sähköpostiosoitteella ja salasanalla tai Google- tai Microsoft-kirjautumisella. Käyttäjä vastaa siitä, että tunnukset pysyvät hänen hallussaan ja että tiliin annetut tiedot ovat oikein.",
+            "Tili luodaan sähköpostiosoitteella ja salasanalla tai Google-kirjautumisella. Käyttäjä vastaa siitä, että tunnukset pysyvät hänen hallussaan ja että tiliin annetut tiedot ovat oikein.",
             "Uusi käyttäjä saa tilin luontihetkestä seitsemän päivän maksuttoman kokeilun. Kokeilun aikana voi käsitellä enintään 30 kuittia, eikä maksukorttia kysytä. Kun seitsemän päivää on kulunut tai 30 kuittia on käytetty, käsittely jatkuu vain maksullisella paketilla.",
           ],
         },
