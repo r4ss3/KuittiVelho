@@ -202,7 +202,7 @@ export function ExcelShowcase() {
             <p className="font-mono text-sm text-forest">yhteenveto.xlsx</p>
             <p className="text-[0.7rem] tracking-[0.16em] text-muted uppercase">Yhteenveto</p>
           </div>
-          <div className="overflow-x-auto">
+          <div className="max-w-full min-w-0 overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
               <caption className="sr-only">
                 Esimerkki KuittiVelhon yhteenveto.xlsx-taulukosta. Luvut ovat näyte.

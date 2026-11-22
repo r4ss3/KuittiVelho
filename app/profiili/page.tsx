@@ -52,7 +52,7 @@ function SubscriptionCard({
       <h2 className="font-serif text-2xl tracking-tight">Nykyinen tilaus</h2>
       <div className="mt-5 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
-          <p className="inline-flex rounded-full bg-forest px-3 py-1 text-sm font-semibold text-paper">
+          <p className="inline-block max-w-full rounded-2xl bg-forest px-3 py-2 text-sm leading-snug font-semibold text-paper">
             {planHeadline(access)}
           </p>
           {access.plan === "pro" ? null : <p className="mt-3 text-sm leading-6 text-muted">{access.label}</p>}

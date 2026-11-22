@@ -51,7 +51,7 @@ export function ProfileMenu({
         aria-controls={menuId}
         aria-haspopup="menu"
         onClick={() => setOpen((current) => !current)}
-        className="flex max-w-[18rem] items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pr-2 pl-3 text-sm hover:bg-white/15"
+        className="flex min-h-11 max-w-[42vw] items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pr-2 pl-3 text-sm hover:bg-white/15 md:max-w-[18rem] md:min-h-0"
       >
         <span className="truncate font-medium" title={label}>
           {label}
@@ -68,16 +68,16 @@ export function ProfileMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-40 mt-2 w-72 overflow-hidden rounded-2xl border border-line bg-card text-ink shadow-[0_24px_50px_-28px_rgba(8,20,16,0.7)]"
+          className="absolute right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-card text-ink shadow-[0_24px_50px_-28px_rgba(8,20,16,0.7)]"
         >
-          <Link role="menuitem" href="/" onClick={close} className="block px-4 py-3 text-sm hover:bg-paper">
+          <Link role="menuitem" href="/" onClick={close} className="flex min-h-11 items-center px-4 py-3 text-sm hover:bg-paper">
             Etusivu & Esittely
           </Link>
           <Link
             role="menuitem"
             href="/tyopoyta"
             onClick={close}
-            className="block px-4 py-3 text-sm hover:bg-paper"
+            className="flex min-h-11 items-center px-4 py-3 text-sm hover:bg-paper"
           >
             Työpöytä (Käsittele kuitit)
           </Link>
@@ -85,7 +85,7 @@ export function ProfileMenu({
             role="menuitem"
             href="/profiili"
             onClick={close}
-            className="block px-4 py-3 text-sm hover:bg-paper"
+            className="flex min-h-11 items-center px-4 py-3 text-sm hover:bg-paper"
           >
             Profiili & Asetukset
           </Link>
@@ -94,7 +94,7 @@ export function ProfileMenu({
             <button
               type="submit"
               role="menuitem"
-              className="w-full px-4 py-3 text-left text-sm hover:bg-paper"
+              className="flex min-h-11 w-full items-center px-4 py-3 text-left text-sm hover:bg-paper"
             >
               Kirjaudu ulos
             </button>

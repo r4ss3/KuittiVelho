@@ -97,13 +97,13 @@ export function AccountDangerZone() {
           <p className="text-sm leading-6 text-ink">
             Vahvista poisto rastilla ja kirjoittamalla POISTA. Molemmat vaaditaan, ennen kuin poisto voidaan tehdä.
           </p>
-          <label htmlFor={checkboxId} className="mt-4 flex items-start gap-3 text-sm leading-6">
+          <label htmlFor={checkboxId} className="mt-4 flex min-h-11 items-center gap-3 text-sm leading-6">
             <input
               id={checkboxId}
               type="checkbox"
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
-              className="mt-1 accent-danger"
+              className="size-5 shrink-0 accent-danger"
             />
             <span>Ymmärrän, että tilini ja mahdollinen käyttöoikeuteni poistetaan pysyvästi</span>
           </label>

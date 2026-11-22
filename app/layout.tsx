@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fi" className={`${outfit.variable} ${fraunces.variable} h-full`}>
-      <body className="min-h-full font-sans text-ink antialiased">
+      <body className="min-h-full overflow-x-hidden font-sans text-ink antialiased">
         <a className="skip-link" href="#sisalto">
           Siirry sisältöön
         </a>

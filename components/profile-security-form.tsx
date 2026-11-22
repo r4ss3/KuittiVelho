@@ -170,7 +170,7 @@ export function ProfileSecurityForm({ email, googleOnly }: { email: string; goog
       <div>
         <h2 className="font-serif text-2xl tracking-tight">Kirjautuminen ja tietoturva</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Nykyinen osoite: <span className="font-medium text-ink">{email || "—"}</span>
+          Nykyinen osoite: <span className="font-medium break-all text-ink">{email || "—"}</span>
         </p>
       </div>
 

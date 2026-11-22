@@ -154,7 +154,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
       />
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">Laskutustapa</legend>
-        <label className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 text-sm">
+        <label className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 text-sm">
           <input
             type="radio"
             name="billingMethod"
@@ -165,7 +165,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
           />
           Sähköpostilasku
         </label>
-        <label className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 text-sm">
+        <label className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-white px-3 py-3 text-sm">
           <input
             type="radio"
             name="billingMethod"
@@ -207,13 +207,13 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
         error={errors.reference}
         onChange={setReference}
       />
-      <label className="flex items-start gap-3 text-sm leading-6">
+      <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
         <input
           type="checkbox"
           name="consent"
           checked={termsAccepted}
           onChange={(event) => setTermsAccepted(event.target.checked)}
-          className="mt-1 accent-forest"
+          className="mt-0.5 size-5 shrink-0 accent-forest"
         />
         <span>
           Tilaan yrityslisenssin ja hyväksyn{" "}

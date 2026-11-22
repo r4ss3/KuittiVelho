@@ -126,7 +126,7 @@ export function SiteFooter() {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="sähköposti@yritys.fi"
-                    className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-sm text-ink outline-none"
+                    className="h-11 w-full min-w-0 rounded-full bg-paper px-4 text-sm text-ink outline-none sm:w-auto sm:flex-1"
                   />
                   <button
                     type="submit"
@@ -136,7 +136,7 @@ export function SiteFooter() {
                     {pending ? "Lähetetään…" : "Lähetä"}
                   </button>
                 </div>
-                <label className="flex items-start gap-2 text-sm leading-6 text-paper/85">
+                <label className="flex min-h-11 items-start gap-2 text-sm leading-6 text-paper/85">
                   <input
                     type="checkbox"
                     name="consent"

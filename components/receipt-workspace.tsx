@@ -389,7 +389,7 @@ export function ReceiptWorkspace({
           {access.plan !== "pro" ? (
             <Link
               href="/hinnoittelu"
-              className="rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-deep"
+              className="inline-flex min-h-11 items-center rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-deep"
             >
               {access.allowed ? "Katso paketit" : "Valitse paketti"}
             </Link>
@@ -397,13 +397,13 @@ export function ReceiptWorkspace({
         </div>
       </div>
 
-      <label className="flex items-start gap-3 text-sm leading-6">
+      <label className="flex min-h-11 items-center gap-3 text-sm leading-6">
         <input
           id="running-numbers"
           type="checkbox"
           checked={numbered}
           onChange={(event) => setNumbered(event.target.checked)}
-          className="mt-1 size-4 accent-forest"
+          className="size-5 shrink-0 accent-forest"
         />
         <span>Lisää juokseva tositenumerointi tiedostojen alkuun (esim. 001_)</span>
       </label>
@@ -424,7 +424,7 @@ export function ReceiptWorkspace({
         }`}
       >
         <Upload className="mx-auto size-7 text-forest" aria-hidden="true" />
-        <label htmlFor="receipt-files" className="mt-3 block cursor-pointer font-medium">
+        <label htmlFor="receipt-files" className="mt-3 flex min-h-11 cursor-pointer flex-col items-center justify-center font-medium">
           Pudota PDF-, JPG- tai PNG-kuitit tähän
           <span className="mt-1 block text-sm font-normal text-muted">
             tai valitse tiedostot. Enintään 10 Mt / tiedosto.
@@ -469,7 +469,7 @@ export function ReceiptWorkspace({
               <li key={item.id} className="panel px-4 py-4 sm:px-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm text-muted">{basenameOnly(item.file.name)}</p>
+                    <p className="text-sm break-all text-muted">{basenameOnly(item.file.name)}</p>
                     <p className="mt-1 text-sm">
                       {item.status === "processing"
                         ? "Luetaan kuittia…"
@@ -484,7 +484,7 @@ export function ReceiptWorkspace({
                   </div>
                   <button
                     type="button"
-                    className="text-sm text-muted underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center px-2 text-sm text-muted underline-offset-4 hover:underline"
                     onClick={() =>
                       setItems((current) => {
                         const next = current.filter((entry) => entry.id !== item.id)
@@ -510,7 +510,7 @@ export function ReceiptWorkspace({
                         maxLength={180}
                         autoComplete="off"
                         onChange={(event) => patch(item.id, { selite: event.target.value || null })}
-                        className="h-10 rounded-xl border border-line bg-white px-3"
+                        className="h-11 rounded-xl border border-line bg-white px-3 md:h-10"
                       />
                     </label>
                     <label className="grid gap-1 text-sm sm:col-span-2">
@@ -518,7 +518,7 @@ export function ReceiptWorkspace({
                       <select
                         value={item.kululaji ?? ""}
                         onChange={(event) => patch(item.id, { kululaji: event.target.value || null })}
-                        className="h-10 rounded-xl border border-line bg-white px-3"
+                        className="h-11 rounded-xl border border-line bg-white px-3 md:h-10"
                       >
                         <option value="">Valitse kululaji</option>
                         {EXPENSE_CATEGORIES.map((category) => (
@@ -537,7 +537,7 @@ export function ReceiptWorkspace({
                         inputMode="decimal"
                         value={item.netAmount ?? ""}
                         onChange={(event) => patch(item.id, { netAmount: asMoney(event.target.value) })}
-                        className="h-10 rounded-xl border border-line bg-white px-3"
+                        className="h-11 rounded-xl border border-line bg-white px-3 md:h-10"
                       />
                     </label>
                     <Info label="ALV-kanta" value={item.vatRate ?? "—"} />
@@ -546,7 +546,7 @@ export function ReceiptWorkspace({
                       <select
                         value={item.paymentMethod ?? "Ei mainittu"}
                         onChange={(event) => patch(item.id, { paymentMethod: event.target.value })}
-                        className="h-10 rounded-xl border border-line bg-white px-3"
+                        className="h-11 rounded-xl border border-line bg-white px-3 md:h-10"
                       >
                         {PAYMENT_METHODS.map((method) => (
                           <option key={method} value={method}>
@@ -563,9 +563,9 @@ export function ReceiptWorkspace({
                         spellCheck={false}
                         autoComplete="off"
                         onChange={(event) => patch(item.id, { filename: event.target.value })}
-                        className="h-10 rounded-xl border border-line bg-white px-3"
+                        className="h-11 rounded-xl border border-line bg-white px-3 md:h-10"
                       />
-                      <span className="text-muted">
+                      <span className="break-all text-muted">
                         Pakettiin: {exportName ?? `${item.filename}.${item.extension}`}
                       </span>
                     </label>

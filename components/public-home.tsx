@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowRight, BadgeCheck, Clock3, FileArchive, PiggyBank, ScanText, Upload } from "lucide-react"
 import { FaqAccordion } from "@/components/faq-accordion"
 import { BenefitsWatermark, CtaLineArt, ExcelShowcase, HeroLedger, StepPreview } from "@/components/home-visuals"
+import { MobileSnapRow } from "@/components/mobile-snap-row"
 import { PricingSection } from "@/components/pricing-section"
 
 function WrappedName({ name }: { name: string }) {
@@ -165,11 +166,18 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
             <h2 className="mt-3 max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
               Kolme askelta valmiiseen kirjanpitoaineistoon
             </h2>
-            <ol className="mt-10 grid gap-4 md:grid-cols-3">
+            <MobileSnapRow
+              as="ol"
+              label="Näin se toimii"
+              className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0"
+            >
               {STEPS.map((step, index) => {
                 const Icon = step.icon
                 return (
-                  <li key={step.title} className="rounded-[1.6rem] border border-line bg-card px-6 py-7">
+                  <li
+                    key={step.title}
+                    className="w-[84vw] max-w-[330px] shrink-0 snap-center rounded-[1.6rem] border border-line bg-card px-6 py-7 md:w-auto md:max-w-none"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-serif text-3xl text-gold">0{index + 1}</span>
                       <Icon className="size-5 text-forest" aria-hidden="true" />
@@ -180,7 +188,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
                   </li>
                 )
               })}
-            </ol>
+            </MobileSnapRow>
           </div>
         </section>
 
@@ -191,7 +199,25 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
           <h2 className="mt-3 max-w-xl font-serif text-3xl tracking-tight sm:text-4xl">
             Selkeä aineisto ilman ylimääräistä työtä
           </h2>
-          <div className="mt-10 overflow-hidden rounded-[1.8rem] border border-line bg-card md:grid md:grid-cols-3">
+          <MobileSnapRow
+            label="Yrittäjälle"
+            className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          >
+            {BENEFITS.map((item) => {
+              const Icon = item.icon
+              return (
+                <article
+                  key={item.title}
+                  className="w-[84vw] max-w-[330px] shrink-0 snap-center rounded-[1.6rem] border border-line bg-card px-6 py-8"
+                >
+                  <Icon className="size-5 text-gold" aria-hidden="true" />
+                  <h3 className="mt-5 font-serif text-2xl leading-snug">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted">{item.text}</p>
+                </article>
+              )
+            })}
+          </MobileSnapRow>
+          <div className="mt-10 hidden overflow-hidden rounded-[1.8rem] border border-line bg-card md:grid md:grid-cols-3">
             {BENEFITS.map((item, index) => {
               const Icon = item.icon
               return (

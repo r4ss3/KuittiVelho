@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Check } from "lucide-react"
+import { MobileSnapRow } from "@/components/mobile-snap-row"
 
 type Feature = { text: string; emphasis?: boolean }
 
@@ -108,7 +109,10 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-4">
+      <MobileSnapRow
+        label="Hinnoittelu"
+        className="mt-10 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pt-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-1 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-4"
+      >
         {CARDS.map((card) => {
           const filled = card.featured || card.href === "/yrityslisenssi"
           const buttonClass = `relative z-30 mt-5 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full px-3 py-2 text-center text-sm leading-5 font-semibold ${
@@ -119,7 +123,7 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
           return (
             <article
               key={card.name}
-              className={`relative flex flex-col rounded-[1.6rem] border bg-card px-5 py-6 ${
+              className={`relative flex w-[84vw] max-w-[320px] shrink-0 snap-center flex-col rounded-[1.6rem] border bg-card px-5 py-6 md:w-auto md:max-w-none ${
                 card.href === "/yrityslisenssi" ? "z-20" : ""
               } ${
                 card.featured
@@ -167,7 +171,7 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
             </article>
           )
         })}
-      </div>
+      </MobileSnapRow>
       <div className="mt-8 max-w-3xl text-sm leading-7 text-muted">
         <p>
           Hinnat ovat 2,95 €, 4,95 € ja 7,95 € kuukaudessa sekä yrityslisenssin 149 €:n kertamaksu.

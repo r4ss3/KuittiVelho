@@ -37,11 +37,21 @@ html {
 }
 
 body {
+  overflow-x: hidden;
   background:
     radial-gradient(1100px 480px at 8% -10%, rgba(197, 160, 89, 0.16), transparent 55%),
     radial-gradient(900px 420px at 100% 0%, rgba(17, 50, 39, 0.1), transparent 50%),
     var(--paper);
   color: var(--ink);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .skip-link {
