@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Check, Receipt } from "lucide-react"
 
 const COLUMNS = [
@@ -31,6 +32,7 @@ const COLUMNS = [
 ] as const
 
 export function SiteFooter() {
+  const pathname = usePathname()
   const [email, setEmail] = useState("")
   const [consent, setConsent] = useState(false)
   const [done, setDone] = useState(false)
@@ -64,6 +66,8 @@ export function SiteFooter() {
       setPending(false)
     }
   }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null
 
   return (
     <footer className="bg-forest-deep text-paper">
