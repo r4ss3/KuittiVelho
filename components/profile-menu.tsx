@@ -51,12 +51,12 @@ export function ProfileMenu({
         aria-controls={menuId}
         aria-haspopup="menu"
         onClick={() => setOpen((current) => !current)}
-        className="flex min-h-11 max-w-[42vw] items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pr-2 pl-3 text-sm hover:bg-white/15 md:max-w-[18rem] md:min-h-0"
+        className="flex min-h-11 max-w-[42vw] items-center gap-2 rounded-lg border border-white/15 bg-white/10 py-1.5 pr-2 pl-3 text-sm hover:bg-white/15 md:max-w-[18rem] md:min-h-0"
       >
         <span className="truncate font-medium" title={label}>
           {label}
         </span>
-        <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[0.7rem] tracking-wide">
+        <span className="shrink-0 rounded-lg bg-white/15 px-2 py-0.5 text-[0.7rem] tracking-wide">
           {badge}
         </span>
         <ChevronDown

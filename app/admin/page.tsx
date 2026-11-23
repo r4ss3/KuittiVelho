@@ -68,7 +68,7 @@ function AdminNav({ tab, counts }: { tab: AdminTab; counts: Record<AdminTab, num
               <Link
                 href={`/admin?tab=${item.id}`}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center justify-between gap-3 rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap xl:rounded-xl xl:py-2.5 ${
+                className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap xl:rounded-lg xl:py-2.5 ${
                   active
                     ? "bg-forest text-white"
                     : "bg-card text-ink ring-1 ring-line hover:bg-paper xl:bg-transparent xl:ring-0"
@@ -76,7 +76,7 @@ function AdminNav({ tab, counts }: { tab: AdminTab; counts: Record<AdminTab, num
               >
                 <span>{item.label}</span>
                 <span
-                  className={`inline-flex min-w-6 justify-center rounded-full px-1.5 text-xs tabular-nums ${
+                  className={`inline-flex min-w-6 justify-center rounded-lg px-1.5 text-xs tabular-nums ${
                     active ? "bg-white/20 text-white" : "bg-paper text-muted"
                   }`}
                 >

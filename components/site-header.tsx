@@ -46,7 +46,7 @@ function GuestActions() {
   return (
     <Link
       href="/login"
-      className="inline-flex h-11 items-center rounded-full bg-forest-deep px-3 text-[0.8rem] font-semibold whitespace-nowrap text-paper ring-1 ring-gold/70 hover:bg-black/25 md:h-10 md:px-4 md:text-sm"
+      className="inline-flex h-11 items-center rounded-lg bg-paper px-4 text-sm font-semibold whitespace-nowrap text-forest hover:bg-white"
     >
       Kokeile 7 pv maksutta
     </Link>

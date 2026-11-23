@@ -146,7 +146,7 @@ export function ProfileDetailsForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 items-center justify-center rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+        className="inline-flex h-11 items-center justify-center rounded-lg bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
       >
         {pending ? "Tallennetaan…" : "Tallenna tiedot"}
       </button>

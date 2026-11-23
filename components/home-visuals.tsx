@@ -162,8 +162,7 @@ const SAMPLE_TOTALS = SAMPLE_ROWS.reduce(
 export function ExcelShowcase() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4" aria-labelledby="excel-nayte">
-      <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Kirjanpitäjälle</p>
-      <h2 id="excel-nayte" className="mt-3 max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
+      <h2 id="excel-nayte" className="max-w-2xl text-left font-serif text-3xl tracking-tight sm:text-4xl">
         Valmis kirjanpito-Excel
       </h2>
       <div className="relative mt-8 pt-24 sm:pt-28">
@@ -257,32 +256,5 @@ export function ExcelShowcase() {
         </div>
       </div>
     </section>
-  )
-}
-
-export function CtaLineArt() {
-  return (
-    <svg
-      className="pointer-events-none absolute top-0 right-0 h-full w-[min(34rem,58%)] text-paper opacity-10"
-      viewBox="0 0 520 360"
-      fill="none"
-      aria-hidden="true"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <g transform="translate(70 28) rotate(-16 180 150)">
-        <rect x="20" y="10" width="300" height="190" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M20 48h300M20 86h300M20 124h300M20 162h300M90 10v190M170 10v190M250 10v190"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M250 230h150l16 14v150l-12 10-14-10-14 10-14-10-14 10-14-10-14 10-12-10V244l16-14z"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <path d="M270 270h110M270 294h78M270 318h110M270 350h70" stroke="currentColor" strokeWidth="2" />
-      </g>
-    </svg>
   )
 }

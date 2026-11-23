@@ -59,7 +59,7 @@ export function FaqAccordion() {
                 className="flex w-full items-center justify-between gap-6 py-5 text-left font-serif text-xl tracking-tight sm:text-2xl"
               >
                 {item.question}
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/50 text-gold">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#E2DDD5] text-forest">
                   {open ? (
                     <Minus className="size-4" aria-hidden="true" />
                   ) : (

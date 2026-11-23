@@ -50,14 +50,14 @@ export function CookieNotice() {
           <button
             type="button"
             onClick={() => choose("necessary")}
-            className="h-11 rounded-full border border-forest px-4 text-sm font-semibold text-forest hover:bg-paper"
+            className="h-11 rounded-lg border border-forest px-4 text-sm font-semibold text-forest hover:bg-paper"
           >
             Hyväksy välttämättömät
           </button>
           <button
             type="button"
             onClick={() => choose("all")}
-            className="h-11 rounded-full bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-deep"
+            className="h-11 rounded-lg bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-deep"
           >
             Hyväksy kaikki
           </button>

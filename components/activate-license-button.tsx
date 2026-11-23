@@ -28,7 +28,7 @@ export function ActivateLicenseButton({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-9 items-center justify-center rounded-full bg-forest px-3 text-xs font-semibold whitespace-nowrap text-white hover:bg-forest-deep disabled:opacity-60"
+        className="inline-flex h-9 items-center justify-center rounded-lg bg-forest px-3 text-xs font-semibold whitespace-nowrap text-white hover:bg-forest-deep disabled:opacity-60"
       >
         {pending ? "Aktivoidaan…" : state.ok ? "Aktivoitu" : "Aktivoi Yrityslisenssi (Pro)"}
       </button>
@@ -51,7 +51,7 @@ export function MarkInvoiceSentButton({ orderId, sent }: { orderId: string; sent
       <button
         type="submit"
         disabled={pending || done}
-        className="inline-flex h-9 items-center justify-center rounded-full border border-forest bg-white px-3 text-xs font-semibold whitespace-nowrap text-forest hover:bg-paper disabled:opacity-60"
+        className="inline-flex h-9 items-center justify-center rounded-lg border border-forest bg-white px-3 text-xs font-semibold whitespace-nowrap text-forest hover:bg-paper disabled:opacity-60"
       >
         {done ? "Lasku lähetetty" : pending ? "Tallennetaan…" : "Merkitse lasku lähetetyksi"}
       </button>

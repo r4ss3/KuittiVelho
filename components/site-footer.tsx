@@ -80,7 +80,7 @@ export function SiteFooter() {
           </p>
           <ul className="mt-5 grid gap-1.5 text-sm text-paper/85">
             <li>
-              <a href="mailto:kuittivelho@gmail.com" className="underline-offset-4 hover:text-white hover:underline">
+              <a href="mailto:kuittivelho@gmail.com" className="text-base font-medium text-paper underline-offset-4 hover:underline">
                 kuittivelho@gmail.com
               </a>
             </li>
@@ -126,12 +126,12 @@ export function SiteFooter() {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="sähköposti@yritys.fi"
-                    className="h-11 w-full min-w-0 rounded-full bg-paper px-4 text-sm text-ink outline-none sm:w-auto sm:flex-1"
+                    className="h-11 w-full min-w-0 rounded-lg bg-paper px-4 text-sm text-ink outline-none sm:w-auto sm:flex-1"
                   />
                   <button
                     type="submit"
                     disabled={pending}
-                    className="h-11 rounded-full bg-gold px-5 text-sm font-semibold text-forest hover:bg-[#d4b56e] disabled:opacity-60"
+                    className="h-11 rounded-lg bg-gold px-4 text-sm font-semibold text-forest hover:bg-[#d4b56e] disabled:opacity-60"
                   >
                     {pending ? "Lähetetään…" : "Lähetä"}
                   </button>

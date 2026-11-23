@@ -98,48 +98,40 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-20">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.28em] text-gold uppercase">Hinnoittelu</p>
-        <Title className="mt-3 font-serif text-3xl tracking-tight sm:text-4xl">
+      <div className="max-w-2xl text-left">
+        <Title className="font-serif text-3xl tracking-tight sm:text-4xl">
           Selkeä hinnoittelu jokaiseen kokoluokkaan
         </Title>
-        <p className="mt-4 text-base leading-8 text-muted">
+        <p className="mt-4 max-w-prose text-left text-base leading-7 text-muted">
           Kokeile kaikkia ominaisuuksia 7 päivää maksutta ilman maksukorttia — tai tilaa rajaton
           yrityslisenssi kertamaksulla.
+        </p>
+        <p className="mt-4 text-left text-sm text-ink">
+          <a href="mailto:kuittivelho@gmail.com" className="font-medium underline underline-offset-4">
+            kuittivelho@gmail.com
+          </a>
         </p>
       </div>
 
       <MobileSnapRow
         label="Hinnoittelu"
-        className="mt-10 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pt-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-1 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-4"
+        className="mt-10 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-1 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4"
       >
         {CARDS.map((card) => {
           const filled = card.featured || card.href === "/yrityslisenssi"
-          const buttonClass = `relative z-30 mt-5 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full px-3 py-2 text-center text-sm leading-5 font-semibold ${
+          const buttonClass = `relative z-30 mt-5 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-center text-sm leading-5 font-semibold ${
             filled
               ? "bg-forest text-white hover:bg-forest-deep"
-              : "border border-forest bg-white text-forest hover:bg-paper"
+              : "border border-[#E2DDD5] bg-white text-forest hover:border-forest"
           }`
           return (
             <article
               key={card.name}
-              className={`relative flex w-[84vw] max-w-[320px] shrink-0 snap-center flex-col rounded-[1.6rem] border bg-card px-5 py-6 md:w-auto md:max-w-none ${
-                card.href === "/yrityslisenssi" ? "z-20" : ""
-              } ${
-                card.featured
-                  ? "border-forest shadow-[0_24px_50px_-32px_rgba(17,50,39,0.8)] ring-2 ring-forest lg:-translate-y-2"
-                  : "border-line"
+              className={`relative flex w-[84vw] max-w-[320px] shrink-0 snap-center flex-col rounded-lg border border-[#E2DDD5] bg-card px-5 py-6 text-left md:w-auto md:max-w-none ${
+                card.href === "/yrityslisenssi" ? "border-forest" : ""
               }`}
             >
-              {card.badge ? (
-                <p
-                  className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[0.7rem] font-semibold tracking-wide ${
-                    card.badgeTone === "gold" ? "bg-gold text-forest" : "bg-forest text-paper"
-                  }`}
-                >
-                  {card.badge}
-                </p>
-              ) : null}
+              {card.badge ? <p className="mb-2 text-sm font-medium text-forest">{card.badge}</p> : null}
               <h3 className="font-serif text-2xl">{card.name}</h3>
               <p className="mt-2 min-h-18 text-sm leading-6 text-muted">{card.description}</p>
               <p className="mt-4 font-serif text-4xl tracking-tight">
@@ -147,11 +139,11 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
                 <span className="ml-1 font-sans text-sm font-medium text-muted">{card.period}</span>
               </p>
               {card.highlight ? (
-                <p className="mt-3 inline-flex w-fit rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-forest">
-                  {card.highlight}
-                </p>
+                <p className="mt-3 text-sm font-medium text-forest">{card.highlight}</p>
               ) : (
-                <p className="mt-3 h-6" aria-hidden="true" />
+                <p className="mt-3 text-sm text-transparent select-none" aria-hidden="true">
+                  &nbsp;
+                </p>
               )}
               <Link
                 href={card.href}

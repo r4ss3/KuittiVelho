@@ -87,7 +87,7 @@ export function AccountDangerZone() {
           setError(null)
           setOpen(true)
         }}
-        className="mt-5 h-11 rounded-full border border-danger px-4 text-sm font-semibold text-danger hover:bg-danger-bg"
+        className="mt-5 h-11 rounded-lg border border-danger px-4 text-sm font-semibold text-danger hover:bg-danger-bg"
       >
         Poista tili ja kaikki tiedot
       </button>
@@ -127,7 +127,7 @@ export function AccountDangerZone() {
             <button
               type="button"
               onClick={collapse}
-              className="h-11 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-paper"
+              className="h-11 rounded-lg border border-line bg-white px-4 text-sm font-semibold hover:bg-paper"
             >
               Peruuta
             </button>
@@ -135,7 +135,7 @@ export function AccountDangerZone() {
               type="button"
               onClick={() => void removeAccount()}
               disabled={!ready}
-              className="h-11 rounded-full bg-danger px-4 text-sm font-semibold text-white disabled:opacity-60"
+              className="h-11 rounded-lg bg-danger px-4 text-sm font-semibold text-white disabled:opacity-60"
             >
               {pending ? "Poistetaan…" : "Vahvista ja poista tili pysyvästi"}
             </button>

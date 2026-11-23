@@ -210,7 +210,7 @@ export function ProfileSecurityForm({ email, googleOnly }: { email: string; goog
             <button
               type="submit"
               disabled={emailPending}
-              className="inline-flex h-11 items-center justify-center justify-self-start rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+              className="inline-flex h-11 items-center justify-center justify-self-start rounded-lg bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
             >
               {emailPending ? "Lähetetään…" : "Lähetä vahvistus"}
             </button>
@@ -258,14 +258,14 @@ export function ProfileSecurityForm({ email, googleOnly }: { email: string; goog
                   type="button"
                   onClick={() => void resendCode()}
                   disabled={passwordPending || cooldown > 0}
-                  className="h-11 rounded-full border border-line px-4 text-sm font-semibold hover:bg-paper disabled:opacity-60"
+                  className="h-11 rounded-lg border border-line px-4 text-sm font-semibold hover:bg-paper disabled:opacity-60"
                 >
                   {cooldown > 0 ? `Lähetä koodi uudelleen (${cooldown} s)` : "Lähetä koodi uudelleen"}
                 </button>
                 <button
                   type="button"
                   onClick={cancelCode}
-                  className="h-11 rounded-full border border-line px-4 text-sm font-semibold hover:bg-paper"
+                  className="h-11 rounded-lg border border-line px-4 text-sm font-semibold hover:bg-paper"
                 >
                   Peruuta
                 </button>
@@ -318,7 +318,7 @@ export function ProfileSecurityForm({ email, googleOnly }: { email: string; goog
               <button
                 type="submit"
                 disabled={passwordPending}
-                className="inline-flex h-11 items-center justify-center justify-self-start rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+                className="inline-flex h-11 items-center justify-center justify-self-start rounded-lg bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
               >
                 {passwordPending ? "Lähetetään…" : "Vaihda salasana"}
               </button>

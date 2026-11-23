@@ -61,7 +61,7 @@ export function UnsubscribeForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-11 rounded-full bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+        className="h-11 rounded-lg bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
       >
         {pending ? "Lähetetään…" : "Peru uutiskirje"}
       </button>

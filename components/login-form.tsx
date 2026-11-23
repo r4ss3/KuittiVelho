@@ -159,7 +159,7 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
           <button
             type="submit"
             disabled={verifyPending || code.length !== 6}
-            className="h-12 rounded-xl bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+            className="h-11 rounded-lg bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
           >
             {verifyPending ? "Tarkistetaan…" : "Vahvista koodi ja jatka →"}
           </button>
@@ -202,7 +202,7 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
           type="button"
           onClick={() => void startGoogle()}
           disabled={pending || oauthPending}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line bg-white font-medium hover:bg-paper disabled:opacity-60"
+          className="flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E2DDD5] bg-white font-medium hover:bg-paper disabled:opacity-60"
         >
           <span className="flex size-6 items-center justify-center rounded-full bg-paper text-sm font-semibold">
             G
@@ -306,7 +306,7 @@ export function LoginForm({ oauthError }: { oauthError: boolean }) {
         <button
           type="submit"
           disabled={pending || oauthPending}
-          className="h-12 rounded-xl bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+          className="h-11 rounded-lg bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
         >
           {pending ? "Odota…" : mode === "signup" ? "Luo tili" : "Kirjaudu sisään"}
         </button>

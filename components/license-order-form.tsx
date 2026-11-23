@@ -100,7 +100,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-forest px-5 font-semibold text-white hover:bg-forest-deep"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-forest px-5 font-semibold text-white hover:bg-forest-deep"
         >
           Palaa etusivulle →
         </Link>
@@ -236,7 +236,7 @@ export function LicenseOrderForm({ defaultEmail = "" }: { defaultEmail?: string 
         type="button"
         onClick={handleSubmit}
         disabled={pending}
-        className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+        className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-forest font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
       >
         {pending ? "Lähetetään..." : "Lähetä tilaus"}
         {pending ? null : <Check className="size-4" aria-hidden="true" />}
