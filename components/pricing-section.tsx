@@ -22,9 +22,9 @@ const CARDS: Card[] = [
   {
     name: "Yrityslisenssi",
     price: "149 €",
-    period: "kertamaksu",
+    period: "",
     description: "Maksa kerran, käytä rajattomasti ilman kuukausimaksuja",
-    highlight: null,
+    highlight: "kertamaksu",
     badge: "Helpoin yrityksille",
     badgeTone: "gold",
     cta: "Tilaa yrityslisenssi →",
@@ -115,7 +115,7 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
 
       <MobileSnapRow
         label="Hinnoittelu"
-        className="mt-10 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-1 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4"
+        className="mt-10 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pt-4 pb-4 -mx-4 no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-1 md:overflow-visible md:px-0 md:pt-4 md:pb-0 lg:grid-cols-4"
       >
         {CARDS.map((card) => {
           const filled = card.featured || card.href === "/yrityslisenssi"
@@ -131,12 +131,18 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
                 card.href === "/yrityslisenssi" ? "border-forest" : ""
               }`}
             >
-              {card.badge ? <p className="mb-2 text-sm font-medium text-forest">{card.badge}</p> : null}
-              <h3 className="font-serif text-2xl">{card.name}</h3>
-              <p className="mt-2 min-h-18 text-sm leading-6 text-muted">{card.description}</p>
-              <p className="mt-4 font-mono text-4xl tracking-tight tabular-nums">
+              {card.badge ? (
+                <p className="absolute -top-3 left-5 rounded-md bg-gold px-2.5 py-1 text-xs font-semibold text-forest">
+                  {card.badge}
+                </p>
+              ) : null}
+              <h3 className="min-h-8 font-serif text-2xl">{card.name}</h3>
+              <p className="mt-2 min-h-[4.5rem] text-sm leading-6 text-muted">{card.description}</p>
+              <p className="mt-4 font-mono text-4xl font-bold tracking-tight tabular-nums">
                 {card.price}
-                <span className="ml-1 font-sans text-sm font-medium text-muted">{card.period}</span>
+                {card.period ? (
+                  <span className="ml-1 font-sans text-sm font-medium text-muted">{card.period}</span>
+                ) : null}
               </p>
               {card.highlight ? (
                 <p className="mt-3 text-sm font-medium text-forest">{card.highlight}</p>

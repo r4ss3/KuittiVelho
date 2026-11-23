@@ -442,8 +442,8 @@ export function ReceiptWorkspace({
           }}
         />
         <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted">
-          Tiedosto lähetetään analysoitavaksi Google Gemini -palveluun. KuittiVelho ei tallenna
-          kuittia tietokantaan.
+          Tiedosto lähetetään vain väliaikaisesti tutkittavaksi, jonka jälkeen se poistuu.
+          KuittiVelho ei tallenna kuitteja tietokantaan.
         </p>
       </div>
 

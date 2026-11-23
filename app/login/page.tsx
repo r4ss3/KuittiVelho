@@ -42,7 +42,7 @@ export default function LoginPage({
           </li>
           <li className="flex gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Kuitteja ei tallenneta tietokantaan. Näet vain oman käyttörajan.
+            Kuitteja ei tallenneta tietokantaan.
           </li>
           <li className="flex gap-2">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

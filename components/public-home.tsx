@@ -74,8 +74,8 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
               Sähköiset ja paperiset kuitit kirjanpitoon sekunneissa.
             </h1>
             <p className="mt-5 max-w-xl text-left text-base leading-7 text-muted">
-              Pudota PDF-laskut tai puhelimella kuvatut paperikuitit selaimeen. Tekoäly ehdottaa
-              ALV-erittelyä, nimeää tositteet ja kokoaa ZIP-paketin. Tarkista luvut ennen kirjanpitoon
+              Pudota PDF-laskut tai puhelimella kuvatut paperikuitit pudotuslaatikkoon. Tekoäly antaa
+              ALV-erittelyn, nimeää tositteet sekä kokoaa ZIP-paketin. Tarkista luvut ennen kirjanpitoon
               vientiä.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -83,14 +83,9 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
                 {signedIn ? "Avaa kuittityöpöytä" : "Kokeile 7 pv maksutta"}
               </Link>
               <a href="#ominaisuudet" className={buttonSecondary}>
-                Katso miten se toimii
+                Näin se toimii
               </a>
             </div>
-            <p className="mt-5 text-left text-sm text-ink">
-              <a href="mailto:kuittivelho@gmail.com" className="font-medium underline underline-offset-4">
-                kuittivelho@gmail.com
-              </a>
-            </p>
           </div>
 
           <aside aria-label="Esimerkki tiedostonimien muutoksesta" className="relative z-10">
