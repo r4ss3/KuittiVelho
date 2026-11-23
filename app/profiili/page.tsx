@@ -58,7 +58,7 @@ function SubscriptionCard({
           {access.plan === "pro" ? null : <p className="mt-3 text-sm leading-6 text-muted">{access.label}</p>}
         </div>
         <p className="sm:text-right">
-          <span className="block font-serif text-4xl tracking-tight">{access.used}</span>
+          <span className="block font-mono text-4xl tracking-tight tabular-nums">{access.used}</span>
           <span className="text-sm text-muted">{usageLabel(access.plan)}</span>
         </p>
       </div>

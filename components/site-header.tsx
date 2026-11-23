@@ -2,21 +2,17 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { connection } from "next/server"
 import { Receipt } from "lucide-react"
+import { MobileSectionMenu } from "@/components/mobile-section-menu"
 import { ProfileMenu } from "@/components/profile-menu"
+import { SITE_NAV } from "@/components/site-nav"
 import { describeAccess } from "@/lib/plans"
 import { getOwnProfile, getSessionUser } from "@/lib/session"
 
-const NAV = [
-  { href: "/#ominaisuudet", label: "Ominaisuudet" },
-  { href: "/hinnoittelu", label: "Hinnoittelu" },
-  { href: "/#ukk", label: "Usein kysyttyä" },
-] as const
-
 function HeaderFrame({ actions }: { actions: ReactNode }) {
   return (
-    <header className="border-b border-white/10 bg-forest text-paper">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-forest text-paper">
       <div className="mx-auto flex min-h-16 max-w-6xl min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:gap-x-4">
-        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2 font-serif text-xl tracking-tight md:mr-0">
+        <Link href="/" className="mr-auto flex min-w-0 items-center gap-2 font-serif text-xl font-semibold tracking-tight md:mr-0">
           <span className="flex size-8 items-center justify-center rounded-lg bg-white/10">
             <Receipt className="size-4" aria-hidden="true" />
           </span>
@@ -24,9 +20,9 @@ function HeaderFrame({ actions }: { actions: ReactNode }) {
         </Link>
         <nav
           aria-label="Sivusto"
-          className="order-last flex w-full min-w-0 items-center justify-between gap-2 text-[0.8rem] md:order-none md:flex-1 md:justify-center md:gap-5 md:text-sm"
+          className="order-last hidden w-full min-w-0 items-center justify-between gap-2 text-[0.8rem] md:order-none md:flex md:flex-1 md:justify-center md:gap-5 md:text-sm"
         >
-          {NAV.map((item) => (
+          {SITE_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -44,12 +40,15 @@ function HeaderFrame({ actions }: { actions: ReactNode }) {
 
 function GuestActions() {
   return (
-    <Link
-      href="/login"
-      className="inline-flex h-11 items-center rounded-lg bg-paper px-4 text-sm font-semibold whitespace-nowrap text-forest hover:bg-white"
-    >
-      Kokeile 7 pv maksutta
-    </Link>
+    <>
+      <MobileSectionMenu />
+      <Link
+        href="/login"
+        className="hidden h-11 items-center rounded-lg bg-paper px-4 text-sm font-semibold whitespace-nowrap text-forest hover:bg-white md:inline-flex"
+      >
+        Kokeile 7 pv maksutta
+      </Link>
+    </>
   )
 }
 

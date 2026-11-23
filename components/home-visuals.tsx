@@ -125,8 +125,8 @@ export function StepPreview({ index }: { index: number }) {
         <div className="mx-auto w-full max-w-[13rem] rounded-lg border border-line bg-white px-3 py-2.5 shadow-[0_10px_24px_-18px_rgba(17,50,39,0.8)]">
           <p className="text-center font-serif text-sm tracking-wide">Neste</p>
           <p className="mt-2 rounded-md bg-gold/20 px-1.5 py-0.5 text-[0.68rem] text-forest">Päivämäärä</p>
-          <p className="mt-1 rounded-md bg-forest/10 px-1.5 py-0.5 text-[0.68rem] text-forest">ALV 25,5 %</p>
-          <p className="mt-1 rounded-md bg-ok-bg px-1.5 py-0.5 text-[0.68rem] font-semibold text-ok">45,20 €</p>
+          <p className="mt-1 rounded-md bg-forest/10 px-1.5 py-0.5 font-mono text-[0.68rem] text-forest tabular-nums">ALV 25,5 %</p>
+          <p className="mt-1 rounded-md bg-ok-bg px-1.5 py-0.5 font-mono text-[0.68rem] font-semibold text-ok tabular-nums">45,20 €</p>
         </div>
       </div>
     )

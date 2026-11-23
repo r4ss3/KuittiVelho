@@ -152,7 +152,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
           </div>
         </section>
 
-        <section id="ominaisuudet" className="scroll-mt-8 border-t border-line/80 bg-white/40">
+        <section id="ominaisuudet" className="scroll-mt-24 border-t border-line/80 bg-white/40">
           <div className="mx-auto w-full max-w-6xl px-4 py-16 text-left sm:py-20">
             <h2 className="max-w-2xl font-serif text-3xl tracking-tight sm:text-4xl">
               Kolme askelta valmiiseen kirjanpitoaineistoon
@@ -223,7 +223,7 @@ export function PublicHome({ signedIn = false }: { signedIn?: boolean }) {
 
         <PricingSection />
 
-        <section id="ukk" className="scroll-mt-8 mx-auto w-full max-w-6xl px-4 pb-20 text-left">
+        <section id="ukk" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 pb-20 text-left">
           <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
             Lyhyet vastaukset ennen kuin aloitat
           </h2>

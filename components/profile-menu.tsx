@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
+import { SITE_NAV } from "@/components/site-nav"
 
 export function ProfileMenu({
   label,
@@ -73,6 +74,17 @@ export function ProfileMenu({
           <Link role="menuitem" href="/" onClick={close} className="flex min-h-11 items-center px-4 py-3 text-sm hover:bg-paper">
             Etusivu & Esittely
           </Link>
+          {SITE_NAV.map((item) => (
+            <Link
+              key={item.href}
+              role="menuitem"
+              href={item.href}
+              onClick={close}
+              className="flex min-h-11 items-center px-4 py-3 text-sm hover:bg-paper md:hidden"
+            >
+              {item.label}
+            </Link>
+          ))}
           <Link
             role="menuitem"
             href="/tyopoyta"

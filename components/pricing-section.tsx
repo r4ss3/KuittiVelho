@@ -134,7 +134,7 @@ export function PricingSection({ titleAs = "h2" }: { titleAs?: "h1" | "h2" }) {
               {card.badge ? <p className="mb-2 text-sm font-medium text-forest">{card.badge}</p> : null}
               <h3 className="font-serif text-2xl">{card.name}</h3>
               <p className="mt-2 min-h-18 text-sm leading-6 text-muted">{card.description}</p>
-              <p className="mt-4 font-serif text-4xl tracking-tight">
+              <p className="mt-4 font-mono text-4xl tracking-tight tabular-nums">
                 {card.price}
                 <span className="ml-1 font-sans text-sm font-medium text-muted">{card.period}</span>
               </p>

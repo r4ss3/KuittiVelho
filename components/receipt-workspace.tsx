@@ -381,7 +381,7 @@ export function ReceiptWorkspace({
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 py-5 sm:px-6">
           <div>
             <p className="text-sm text-muted">Käyttöraja</p>
-            <p className="mt-1 font-serif text-2xl tabular-nums">{access.label}</p>
+            <p className="mt-1 font-mono text-2xl tabular-nums">{access.label}</p>
             {access.blockedMessage ? (
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{access.blockedMessage}</p>
             ) : null}

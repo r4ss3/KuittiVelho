@@ -263,7 +263,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <article className="panel px-4 py-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 font-serif text-3xl tabular-nums">{value}</p>
+      <p className="mt-2 font-mono text-3xl tabular-nums">{value}</p>
     </article>
   )
 }

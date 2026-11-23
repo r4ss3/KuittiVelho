@@ -69,7 +69,7 @@ export function SiteFooter() {
     <footer className="bg-forest-deep text-paper">
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-16">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 font-serif text-2xl tracking-tight">
+          <Link href="/" className="inline-flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight">
             <span className="flex size-8 items-center justify-center rounded-lg bg-white/10">
               <Receipt className="size-4" aria-hidden="true" />
             </span>

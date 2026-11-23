@@ -1,20 +1,29 @@
 import type { Metadata } from "next"
-import { Fraunces, Outfit } from "next/font/google"
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google"
 import { Suspense } from "react"
 import { CookieNotice } from "@/components/cookie-notice"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader, HeaderFallback } from "@/components/site-header"
 import "./globals.css"
 
-const outfit = Outfit({
+const inter = Inter({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-outfit",
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
   display: "swap",
 })
 
-const fraunces = Fraunces({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-display",
+  weight: ["600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+})
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains",
   display: "swap",
 })
 
@@ -29,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fi" className={`${outfit.variable} ${fraunces.variable} h-full`}>
+      <html lang="fi" className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} h-full`}>
       <body className="min-h-full overflow-x-hidden font-sans text-ink antialiased">
         <a className="skip-link" href="#sisalto">
           Siirry sisältöön
