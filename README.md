@@ -1,13 +1,38 @@
-# KuittiVelho
+KuittiVelho 🧾✨
 
-Suomenkielinen työkalu, joka lukee PDF-, JPG- ja PNG-kuitit, tarkistaa kirjanpitokelpoisuuden ja pakkaa nimetyn aineiston ZIP-tiedostoksi.
+An open-source Finnish & Nordic receipt extraction and bookkeeping automation tool. KuittiVelho reads PDF, JPG, and PNG receipts, validates bookkeeping compliance (VAT breakdowns, merchant details, dates), and exports structured accounting datasets into clean ZIP archives, CSV/Excel summaries, and PDF reports.
+🌐 Live Demo: kuittivelho.vercel.app
 
-## Käyttöönotto
+🎯 Why KuittiVelho? (Ecosystem Gap)
 
-1. Kopioi `.env.example` tiedostoksi `.env.local` ja täytä avaimet. Laita `ADMIN_EMAIL`-kohtaan oma sähköpostisi.
-2. Aja `supabase_schema.sql` Supabasen SQL-editorissa.
-3. Salli Supabasessa Google- ja Azure-kirjautuminen. Redirect URL on `NEXT_PUBLIC_URL` + `/auth/callback`. OAuth-pyyntö käyttää vain oikeuksia `email` ja `profile`.
-4. Luo Stripessä kuukausihinta 14,90 € ja aseta sen tunniste `STRIPE_PRICE_ID`-muuttujaan. Webhookin osoite on `/api/webhooks/stripe`.
-5. Käynnistä sovellus komennolla `npm run dev`.
+Generic OCR and receipt-parsing libraries often fail on Nordic receipts due to Finnish compound words, thermal receipt artifacts, and multi-tier Finnish VAT rates (25.5%, 14%, 10%). KuittiVelho bridges this gap by providing a dedicated extraction pipeline and validation schema tailored for Finnish and European bookkeeping workflows.
 
-Kuitteja ei tallenneta tietokantaan. Selain tekee ZIP-paketin ja `yhteenveto.csv`-tiedoston. Kiintiötä, Pro-jäsenyyttä ja Stripe-tunnistetta päivittää vain palvelinavain.
+Key Features
+
+• Multi-Format Receipt Parsing: Supports PDF documents as well as JPG/PNG photos of paper receipts.
+• Bookkeeping Validation: Automatically checks for mandatory accounting fields, totals, and VAT breakdowns.
+• Privacy-First Architecture: Receipts are processed cleanly without permanent raw image storage; users download a ready-to-use named archive and yhteenveto.csv summary.
+• Full-Stack Ready: Built with Python, Next.js (TypeScript), Supabase, and Stripe integration.
+
+🚀 Getting Started
+
+1. Clone the repository:bash
+git clone https://github.com
+cd KuittiVelho
+Käytä koodia harkiten.
+2. Configure environment variables:
+Copy .env.example to .env.local and fill in your API keys (set ADMIN_EMAIL to your own email address).
+3. Set up Supabase:
+	• Run supabase_schema.sql in your Supabase SQL Editor.
+	• Enable Google and Azure OAuth providers with redirect URL NEXT_PUBLIC_URL + /auth/callback.
+4. Configure Stripe (Optional for SaaS mode):
+	• Create a recurring price in Stripe, set STRIPE_PRICE_ID, and point your webhook to /api/webhooks/stripe.
+5. Run the development server:bash
+npm install
+npm run dev
+Käytä koodia harkiten.
+
+🤝 Contributing & License
+
+Contributions, bug reports, and receipt format test cases are welcome! Feel free to open an Issue or submit a Pull Request.
+This project is licensed under the MIT License — see the LICENSE file for details.
